@@ -6,14 +6,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/providers/AuthProvider';
-
-const ROUND_LINKS = [
-  { href: '/placement/oa', label: 'Online Assessment (OA)' },
-  { href: '/placement/gd', label: 'Group Discussion (GD)' },
-  { href: '/placement/technical', label: 'Technical Interview' },
-  { href: '/placement/hr', label: 'HR Interview' },
-];
+import type { RoundSummary } from '@/types/content';
 
 function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -44,10 +39,38 @@ function UserAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | nul
 export function Navbar() {
   const pathname = usePathname();
   const { user, isLoading, logout } = useAuth();
+  const [rounds, setRounds] = useState<RoundSummary[]>([]);
+  const [roundsLoading, setRoundsLoading] = useState(true);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadRounds() {
+      try {
+        const data = await apiFetch<{ rounds: RoundSummary[] }>('/rounds');
+        if (active) {
+          setRounds(data.rounds);
+        }
+      } catch {
+        if (active) {
+          setRounds([]);
+        }
+      } finally {
+        if (active) {
+          setRoundsLoading(false);
+        }
+      }
+    }
+
+    void loadRounds();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setDropdownOpen(false);
@@ -135,22 +158,40 @@ export function Navbar() {
             {dropdownOpen && (
               <div
                 role="menu"
-                className="absolute left-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                className="absolute left-0 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-800 dark:bg-slate-900"
               >
-                {ROUND_LINKS.map((round) => (
-                  <Link
-                    key={round.href}
-                    href={round.href}
-                    role="menuitem"
-                    className={`block rounded-lg px-3 py-2 text-sm transition ${
-                      pathname === round.href
-                        ? 'bg-indigo-50 font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                    }`}
-                  >
-                    {round.label}
-                  </Link>
-                ))}
+                {roundsLoading ? (
+                  <div className="space-y-1.5 p-2">
+                    {[1, 2, 3, 4].map((item) => (
+                      <div
+                        key={item}
+                        className="h-7 animate-pulse rounded-md bg-slate-100 dark:bg-slate-800"
+                      />
+                    ))}
+                  </div>
+                ) : rounds.length === 0 ? (
+                  <p className="px-3 py-2 text-sm text-slate-500 dark:text-slate-400">
+                    No rounds available
+                  </p>
+                ) : (
+                  rounds.map((round) => {
+                    const href = `/placement/${round.slug}`;
+                    return (
+                      <Link
+                        key={round.id}
+                        href={href}
+                        role="menuitem"
+                        className={`block rounded-lg px-3 py-2 text-sm transition ${
+                          pathname === href
+                            ? 'bg-indigo-50 font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
+                            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        {round.name}
+                      </Link>
+                    );
+                  })
+                )}
               </div>
             )}
           </div>
@@ -230,15 +271,33 @@ export function Navbar() {
                 Placement Prep
               </p>
               <div className="mt-1 flex flex-col space-y-1 pl-2">
-                {ROUND_LINKS.map((round) => (
-                  <Link
-                    key={round.href}
-                    href={round.href}
-                    className={navLinkClass(pathname === round.href)}
-                  >
-                    {round.label}
-                  </Link>
-                ))}
+                {roundsLoading ? (
+                  <div className="space-y-1.5 px-3 py-1">
+                    {[1, 2, 3, 4].map((item) => (
+                      <div
+                        key={item}
+                        className="h-6 animate-pulse rounded bg-slate-100 dark:bg-slate-800"
+                      />
+                    ))}
+                  </div>
+                ) : rounds.length === 0 ? (
+                  <p className="px-3 py-1.5 text-sm text-slate-500 dark:text-slate-400">
+                    No rounds available
+                  </p>
+                ) : (
+                  rounds.map((round) => {
+                    const href = `/placement/${round.slug}`;
+                    return (
+                      <Link
+                        key={round.id}
+                        href={href}
+                        className={navLinkClass(pathname === href)}
+                      >
+                        {round.name}
+                      </Link>
+                    );
+                  })
+                )}
               </div>
             </div>
 
