@@ -1,5 +1,11 @@
 import { Router } from 'express';
 import {
+  getStatsOverview,
+  getStatsSignups,
+  getStatsTopResources,
+  listUsersAdmin,
+} from '../controllers/admin.controller';
+import {
   createCompanyAdmin,
   createCompanyExperienceAdmin,
   deleteCompanyAdmin,
@@ -32,6 +38,11 @@ router.use(adminLimiter, requireAuth, requireAdmin);
 router.get('/ping', (_req, res) => {
   res.status(200).json({ ok: true });
 });
+
+router.get('/stats/overview', getStatsOverview);
+router.get('/stats/signups', getStatsSignups);
+router.get('/stats/top-resources', getStatsTopResources);
+router.get('/users', listUsersAdmin);
 
 router.get('/rounds', listRoundsAdmin);
 router.post('/rounds', createRoundAdmin);

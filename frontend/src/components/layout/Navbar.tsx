@@ -206,7 +206,7 @@ export function Navbar() {
             Futurescope
           </Link>
           {user?.role === 'ADMIN' && (
-            <Link href="/admin/companies" className={navLinkClass(pathname.startsWith('/admin'))}>
+            <Link href="/admin" className={navLinkClass(pathname.startsWith('/admin'))}>
               Admin
             </Link>
           )}
@@ -316,7 +316,7 @@ export function Navbar() {
               Futurescope
             </Link>
             {user?.role === 'ADMIN' && (
-              <Link href="/admin/companies" className={navLinkClass(pathname.startsWith('/admin'))}>
+              <Link href="/admin" className={navLinkClass(pathname.startsWith('/admin'))}>
                 Admin
               </Link>
             )}

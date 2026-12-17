@@ -85,7 +85,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800'
               }`}
             >
-              Overview
+              Dashboard
+            </Link>
+            <Link
+              href="/admin/users"
+              className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                pathname.startsWith('/admin/users')
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              Users
+            </Link>
+            <Link
+              href="/admin/rounds"
+              className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                pathname.startsWith('/admin/rounds')
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              Rounds
             </Link>
             <Link
               href="/admin/companies"

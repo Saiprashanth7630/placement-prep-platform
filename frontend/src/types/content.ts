@@ -102,3 +102,55 @@ export interface AdminResourceRecord extends ResourceItem {
   published: boolean;
   downloadCount: number;
 }
+
+export interface AdminRoundRecord extends RoundSummary {
+  content: string;
+  published: boolean;
+}
+
+export interface AdminOverviewStats {
+  totalUsers: number;
+  totalDownloads: number;
+  newUsersLast7Days: number;
+  newUsersLast30Days: number;
+  totalCompanies: number;
+  totalResources: number;
+  totalRounds: number;
+}
+
+export type SignupsRange = '7d' | '14d' | '30d' | '90d';
+
+export interface SignupDayPoint {
+  date: string;
+  count: number;
+}
+
+export interface TopResourceStat {
+  id: number;
+  title: string;
+  category: string;
+  requiresLogin: boolean;
+  published: boolean;
+  downloadCount: number;
+}
+
+export interface AdminUserRecord {
+  id: number;
+  name: string;
+  email: string;
+  avatarUrl: string | null;
+  role: 'USER' | 'ADMIN';
+  createdAt: string;
+  lastLoginAt: string;
+  downloadCount: number;
+}
+
+export interface PaginatedUsersResponse {
+  users: AdminUserRecord[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
