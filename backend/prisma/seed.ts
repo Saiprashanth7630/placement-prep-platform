@@ -101,6 +101,15 @@ The HR interview assesses your cultural fit, career goals, reliability, and genu
   },
 ];
 
+const defaultSiteSettings = {
+  displayName: 'Saiprashanth',
+  tagline: 'Clear, structured campus placement prep—from Online Assessments to HR offers.',
+  bio: 'I share practical placement strategies, interview breakdowns, and tech insights on Instagram and YouTube. This platform brings all of those guides, company experiences, and downloadable sheets together in one distraction-free place.',
+  photoUrl: null as string | null,
+  youtubeUrl: 'https://www.youtube.com',
+  instagramUrl: 'https://www.instagram.com',
+};
+
 async function main(): Promise<void> {
   for (const round of rounds) {
     await prisma.round.upsert({
@@ -116,7 +125,16 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log('Seeded 4 placement rounds: oa, gd, technical, hr');
+  await prisma.siteSettings.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      ...defaultSiteSettings,
+    },
+  });
+
+  console.log('Seeded 4 placement rounds and default SiteSettings (id=1)');
 }
 
 main()

@@ -1,5 +1,8 @@
+'use client';
+
 import { ExternalLink } from 'lucide-react';
 import { siteConfig } from '@/config/site';
+import { useSiteSettings } from '@/providers/SiteSettingsProvider';
 
 function YouTubeIcon() {
   return (
@@ -18,7 +21,9 @@ function InstagramIcon() {
 }
 
 export function AboutSection() {
-  const { creator, expectations, social } = siteConfig;
+  const { settings } = useSiteSettings();
+  const { expectations } = siteConfig;
+  const hasSocialLinks = Boolean(settings.youtubeUrl || settings.instagramUrl);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -28,38 +33,44 @@ export function AboutSection() {
           <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
             About Me &amp; This Site
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-            {creator.about}
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+            {settings.bio}
           </p>
 
-          <div className="mt-6">
-            <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
-              Follow Along
-            </p>
-            <div className="mt-3 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
-              <a
-                href={social.youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/50 dark:bg-slate-950 dark:text-red-400 dark:hover:bg-red-950/30"
-              >
-                <YouTubeIcon />
-                <span>{social.youtubeHandle}</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-              </a>
+          {hasSocialLinks && (
+            <div className="mt-6">
+              <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                Follow Along
+              </p>
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                {settings.youtubeUrl && (
+                  <a
+                    href={settings.youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/50 dark:bg-slate-950 dark:text-red-400 dark:hover:bg-red-950/30"
+                  >
+                    <YouTubeIcon />
+                    <span>YouTube</span>
+                    <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                  </a>
+                )}
 
-              <a
-                href={social.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-semibold text-pink-600 transition hover:bg-pink-50 dark:border-pink-900/50 dark:bg-slate-950 dark:text-pink-400 dark:hover:bg-pink-950/30"
-              >
-                <InstagramIcon />
-                <span>{social.instagramHandle}</span>
-                <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
-              </a>
+                {settings.instagramUrl && (
+                  <a
+                    href={settings.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-semibold text-pink-600 transition hover:bg-pink-50 dark:border-pink-900/50 dark:bg-slate-950 dark:text-pink-400 dark:hover:bg-pink-950/30"
+                  >
+                    <InstagramIcon />
+                    <span>Instagram</span>
+                    <ExternalLink className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Purpose of the site */}

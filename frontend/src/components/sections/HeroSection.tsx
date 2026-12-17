@@ -1,10 +1,25 @@
+'use client';
+
 import { ArrowRight, BookOpen } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { siteConfig } from '@/config/site';
+import { useEffect, useState } from 'react';
+import {
+  DEFAULT_PROFILE_PHOTO_URL,
+  resolveSitePhotoUrl,
+  siteConfig,
+} from '@/config/site';
+import { useSiteSettings } from '@/providers/SiteSettingsProvider';
 
 export function HeroSection() {
+  const { settings } = useSiteSettings();
   const { creator } = siteConfig;
+  const resolvedPhotoUrl = resolveSitePhotoUrl(settings.photoUrl);
+  const [imgSrc, setImgSrc] = useState(resolvedPhotoUrl);
+
+  useEffect(() => {
+    setImgSrc(resolvedPhotoUrl);
+  }, [resolvedPhotoUrl]);
 
   return (
     <section className="border-b border-slate-200/80 bg-gradient-to-b from-indigo-50/70 via-white to-white dark:border-slate-800/80 dark:from-indigo-950/30 dark:via-slate-950 dark:to-slate-950">
@@ -17,11 +32,11 @@ export function HeroSection() {
             </span>
 
             <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl dark:text-white">
-              Hi, I&apos;m {creator.name}.
+              Hi, I&apos;m {settings.displayName}.
             </h1>
 
             <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-              {creator.hook}
+              {settings.tagline}
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
@@ -45,12 +60,13 @@ export function HeroSection() {
           <div className="order-1 shrink-0 md:order-2">
             <div className="relative h-32 w-32 overflow-hidden rounded-full border-4 border-white shadow-lg ring-2 ring-indigo-500/20 sm:h-40 sm:w-40 lg:h-48 lg:w-48 dark:border-slate-900 dark:ring-indigo-400/30">
               <Image
-                src={creator.photoUrl}
-                alt={`${creator.name} profile photo`}
+                src={imgSrc}
+                alt={`${settings.displayName} profile photo`}
                 width={192}
                 height={192}
                 priority
                 unoptimized
+                onError={() => setImgSrc(DEFAULT_PROFILE_PHOTO_URL)}
                 className="h-full w-full object-cover"
               />
             </div>

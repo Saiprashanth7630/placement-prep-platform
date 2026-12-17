@@ -6,6 +6,7 @@ import {
   Building2,
   Download,
   FolderOpen,
+  SlidersHorizontal,
   TrendingUp,
   UserPlus,
   Users,
@@ -409,6 +410,19 @@ export function AdminDashboard() {
             </h3>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
               {overview ? `${overview.totalUsers} registered users` : 'View signed-up users'}
+            </p>
+          </Link>
+
+          <Link
+            href="/admin/settings"
+            className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+          >
+            <SlidersHorizontal className="h-6 w-6 text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <h3 className="mt-3 text-base font-bold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+              Site Settings
+            </h3>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+              Edit home photo, bio &amp; links
             </p>
           </Link>
         </div>

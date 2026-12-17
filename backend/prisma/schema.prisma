@@ -114,3 +114,14 @@ model Post {
   createdAt   DateTime @default(now())
   @@index([type, published])
 }
+
+model SiteSettings {
+  id           Int      @id @default(1)
+  displayName  String
+  tagline      String
+  bio          String   @db.Text
+  photoUrl     String?
+  youtubeUrl   String?
+  instagramUrl String?
+  updatedAt    DateTime @updatedAt
+}

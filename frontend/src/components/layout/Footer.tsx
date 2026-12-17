@@ -1,7 +1,12 @@
+'use client';
+
 import Link from 'next/link';
 import { siteConfig } from '@/config/site';
+import { useSiteSettings } from '@/providers/SiteSettingsProvider';
 
 export function Footer() {
+  const { settings } = useSiteSettings();
+
   return (
     <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -27,22 +32,26 @@ export function Footer() {
           <Link href="/futurescope" className="hover:text-slate-900 dark:hover:text-white">
             Futurescope
           </Link>
-          <a
-            href={siteConfig.social.youtubeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-slate-900 dark:hover:text-white"
-          >
-            YouTube
-          </a>
-          <a
-            href={siteConfig.social.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-slate-900 dark:hover:text-white"
-          >
-            Instagram
-          </a>
+          {settings.youtubeUrl && (
+            <a
+              href={settings.youtubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-900 dark:hover:text-white"
+            >
+              YouTube
+            </a>
+          )}
+          {settings.instagramUrl && (
+            <a
+              href={settings.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-900 dark:hover:text-white"
+            >
+              Instagram
+            </a>
+          )}
         </div>
       </div>
     </footer>

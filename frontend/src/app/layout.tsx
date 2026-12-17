@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { AuthProvider } from '@/providers/AuthProvider';
+import { SiteSettingsProvider } from '@/providers/SiteSettingsProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import './globals.css';
 
@@ -36,9 +37,11 @@ export default function RootLayout({
       <body className="flex min-h-screen flex-col">
         <ThemeProvider>
           <AuthProvider>
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
+            <SiteSettingsProvider>
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </SiteSettingsProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

@@ -1,15 +1,42 @@
+import type { SiteSettings } from '@/types/content';
+
 export interface SiteExpectation {
   title: string;
   description: string;
 }
 
+export const DEFAULT_PROFILE_PHOTO_URL = '/images/creator-avatar.svg';
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  id: 1,
+  displayName: 'Saiprashanth',
+  tagline: 'Clear, structured campus placement prep—from Online Assessments to HR offers.',
+  bio: 'I share practical placement strategies, interview breakdowns, and tech insights on Instagram and YouTube. This platform brings all of those guides, company experiences, and downloadable sheets together in one distraction-free place.',
+  photoUrl: null,
+  youtubeUrl: 'https://www.youtube.com',
+  instagramUrl: 'https://www.instagram.com',
+  updatedAt: '',
+};
+
+export function resolveSitePhotoUrl(photoUrl: string | null | undefined): string {
+  const trimmed = photoUrl?.trim();
+  if (!trimmed) {
+    return DEFAULT_PROFILE_PHOTO_URL;
+  }
+
+  if (trimmed.startsWith('/api/')) {
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') ?? 'http://localhost:5000/api';
+    const backendOrigin = apiBase.endsWith('/api') ? apiBase.slice(0, -4) : apiBase;
+    return `${backendOrigin}${trimmed}`;
+  }
+
+  return trimmed;
+}
+
 export const siteConfig = {
   brandName: 'PlacementPrep',
   creator: {
-    name: 'Saiprashanth',
-    // Replace with your real photo in frontend/public/images/ (e.g. '/images/me.jpg')
-    photoUrl: '/images/creator-avatar.svg',
-    hook: 'Clear, structured campus placement prep—from Online Assessments to HR offers.',
     primaryCta: {
       label: 'Start Placement Prep',
       href: '/placement/oa',
@@ -18,14 +45,6 @@ export const siteConfig = {
       label: 'Browse Resources',
       href: '/resources',
     },
-    about:
-      'I share practical placement strategies, interview breakdowns, and tech insights on Instagram and YouTube. This platform brings all of those guides, company experiences, and downloadable sheets together in one distraction-free place.',
-  },
-  social: {
-    youtubeUrl: 'https://www.youtube.com',
-    youtubeHandle: 'YouTube',
-    instagramUrl: 'https://www.instagram.com',
-    instagramHandle: 'Instagram',
   },
   expectations: [
     {

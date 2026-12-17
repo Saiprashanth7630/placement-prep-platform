@@ -27,9 +27,13 @@ import {
   listRoundsAdmin,
   updateRoundAdmin,
 } from '../controllers/round.controller';
+import {
+  saveSiteSettingsAdmin,
+  uploadSitePhotoAdmin,
+} from '../controllers/siteSettings.controller';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { adminLimiter } from '../middleware/rateLimit';
-import { uploadResourceFile } from '../middleware/upload';
+import { uploadResourceFile, uploadSitePhoto } from '../middleware/upload';
 
 const router = Router();
 
@@ -63,5 +67,8 @@ router.get('/resources', listResourcesAdmin);
 router.post('/resources', uploadResourceFile.single('file'), createResourceAdmin);
 router.put('/resources/:id', uploadResourceFile.single('file'), updateResourceAdmin);
 router.delete('/resources/:id', deleteResourceAdmin);
+
+router.put('/site-settings', saveSiteSettingsAdmin);
+router.post('/site-settings/photo', uploadSitePhoto.single('photo'), uploadSitePhotoAdmin);
 
 export default router;

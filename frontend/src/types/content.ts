@@ -154,3 +154,14 @@ export interface PaginatedUsersResponse {
     totalPages: number;
   };
 }
+
+export interface SiteSettings {
+  id: number;
+  displayName: string;
+  tagline: string;
+  bio: string;
+  photoUrl: string | null;
+  youtubeUrl: string | null;
+  instagramUrl: string | null;
+  updatedAt: string;
+}

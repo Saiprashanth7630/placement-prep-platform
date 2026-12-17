@@ -6,6 +6,7 @@ import healthRoutes from './health.routes';
 import postRoutes from './post.routes';
 import resourceRoutes from './resource.routes';
 import roundRoutes from './round.routes';
+import siteSettingsRoutes from './siteSettings.routes';
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use('/rounds', roundRoutes);
 router.use('/companies', companyRoutes);
 router.use('/resources', resourceRoutes);
 router.use('/posts', postRoutes);
+router.use('/site-settings', siteSettingsRoutes);
 
 export default router;

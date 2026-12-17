@@ -3,7 +3,12 @@ import path from 'path';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../middleware/errorHandler';
-import { UPLOADS_DIR, sanitizeBaseFilename } from '../middleware/upload';
+import {
+  removeUploadedFileQuietly,
+  resolveSafeUploadPath,
+  sanitizeBaseFilename,
+  toStoredRelativePath,
+} from './storage.service';
 import type {
   CreateResourceInput,
   ListResourcesQuery,
@@ -44,27 +49,7 @@ function getFileExtensionLabel(fileUrl: string): string {
   return ext || 'FILE';
 }
 
-export function resolveSafeUploadPath(fileUrl: string): string {
-  const fileName = path.basename(fileUrl);
-  const resolved = path.resolve(UPLOADS_DIR, fileName);
-
-  if (!resolved.startsWith(`${UPLOADS_DIR}${path.sep}`)) {
-    throw new AppError('Invalid file path', 400);
-  }
-
-  return resolved;
-}
-
-export async function removeUploadedFileQuietly(filePathOrUrl: string): Promise<void> {
-  try {
-    const resolved = filePathOrUrl.startsWith(UPLOADS_DIR)
-      ? filePathOrUrl
-      : resolveSafeUploadPath(filePathOrUrl);
-    await fs.promises.unlink(resolved);
-  } catch {
-    // Ignore missing file on cleanup
-  }
-}
+export { removeUploadedFileQuietly };
 
 function isPrismaKnownError(error: unknown, code: string): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
@@ -216,7 +201,7 @@ export async function createResource(
       title: input.title,
       description: input.description,
       category: input.category,
-      fileUrl: `uploads/${path.basename(uploadedFilename)}`,
+      fileUrl: toStoredRelativePath(uploadedFilename),
       roundId: input.roundId ?? null,
       requiresLogin: input.requiresLogin,
       published: input.published,
@@ -261,7 +246,7 @@ export async function updateResource(
   }
 
   const nextFileUrl = newUploadedFilename
-    ? `uploads/${path.basename(newUploadedFilename)}`
+    ? toStoredRelativePath(newUploadedFilename)
     : undefined;
 
   const updated = await prisma.resource.update({

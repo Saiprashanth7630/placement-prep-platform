@@ -31,7 +31,7 @@ export function errorHandler(
 
   if (err instanceof MulterError) {
     if (err.code === 'LIMIT_FILE_SIZE') {
-      res.status(400).json({ error: 'File size exceeds the 10 MB limit' });
+      res.status(400).json({ error: 'Uploaded file exceeds the maximum allowed size limit' });
       return;
     }
     res.status(400).json({ error: err.message });
