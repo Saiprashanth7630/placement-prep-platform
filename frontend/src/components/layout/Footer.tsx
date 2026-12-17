@@ -8,28 +8,28 @@ export function Footer() {
   const { settings } = useSiteSettings();
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950">
+    <footer className="border-t border-border bg-surface-alt/50">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div>
-          <p className="text-sm font-semibold text-slate-900 dark:text-white">
+          <p className="text-sm font-semibold text-text">
             {siteConfig.brandName}
           </p>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-text-muted">
             Campus placement guides, company experiences, resources, and AI updates.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 dark:text-slate-400">
-          <Link href="/placement/oa" className="hover:text-slate-900 dark:hover:text-white">
+        <div className="flex flex-wrap items-center gap-4 text-sm text-text-muted">
+          <Link href="/placement/oa" className="hover:text-theme-accent-strong">
             Rounds
           </Link>
-          <Link href="/companies" className="hover:text-slate-900 dark:hover:text-white">
+          <Link href="/companies" className="hover:text-theme-accent-strong">
             Companies
           </Link>
-          <Link href="/resources" className="hover:text-slate-900 dark:hover:text-white">
+          <Link href="/resources" className="hover:text-theme-accent-strong">
             Resources
           </Link>
-          <Link href="/futurescope" className="hover:text-slate-900 dark:hover:text-white">
+          <Link href="/futurescope" className="hover:text-theme-accent-strong">
             Futurescope
           </Link>
           {settings.youtubeUrl && (
@@ -37,7 +37,7 @@ export function Footer() {
               href={settings.youtubeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-slate-900 dark:hover:text-white"
+              className="hover:text-theme-accent-strong"
             >
               YouTube
             </a>
@@ -47,7 +47,7 @@ export function Footer() {
               href={settings.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-slate-900 dark:hover:text-white"
+              className="hover:text-theme-accent-strong"
             >
               Instagram
             </a>

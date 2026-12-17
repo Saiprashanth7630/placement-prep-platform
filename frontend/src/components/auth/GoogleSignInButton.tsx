@@ -127,7 +127,7 @@ export function GoogleSignInButton({
 
   if (!clientId) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+      <div className="rounded-xl border border-border bg-surface-alt p-4 text-sm text-text">
         Google Sign-In is not configured yet. Set{' '}
         <code className="font-mono text-xs">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> in{' '}
         <code className="font-mono text-xs">frontend/.env.local</code>.
@@ -138,7 +138,7 @@ export function GoogleSignInButton({
   return (
     <div className={disabled ? 'pointer-events-none opacity-60' : ''}>
       {!scriptLoaded && (
-        <div className="mx-auto h-10 w-[280px] animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
+        <div className="mx-auto h-10 w-[280px] animate-pulse rounded-md bg-surface-alt" />
       )}
       <div
         ref={buttonContainerRef}

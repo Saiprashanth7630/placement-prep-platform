@@ -2,12 +2,115 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Semantic Color Tokens
+ * ---------------------
+ * Light Mode ("Color palettes for websites" + Sky Blue accent):
+ *   - Main palette: #2D4354 slate blue, #73766A olive gray, #FED7A5 cream,
+ *                   #9E6752 terracotta, #534145 dark mauve, #20212B near-black
+ *   - Sky Blue accents:
+ *       --accent-sky:        #5BB8E8 (decorative sky blue glow, fills)
+ *       --accent-sky-strong: #16628B (adjusted from #1F78A8 for >=4.5:1 WCAG AA contrast
+ *                                     on cream #FFF6E8, surface-alt #FED7A5, and --accent-sky-soft)
+ *       --accent-sky-soft:   rgba(91, 184, 232, 0.18)
+ *
+ * Dark Mode ("Tropical jade sunrise" + Yellow accent):
+ *   - Main palette: #FCA47C peach, #23CED9 cyan, #097C87 deep teal,
+ *                   #F9D779 yellow, #A1CCA6 sage
+ *   - Yellow accents:
+ *       --accent-yellow:      #F9D779
+ *       --accent-yellow-soft: rgba(249, 215, 121, 0.15)
+ */
+:root {
+  --color-background: #FFF6E8;
+  --color-surface: #FFFBF4;
+  --color-surface-alt: #FED7A5;
+  --color-border: #D4B58C;
+  --color-text: #20212B;
+  --color-text-muted: #534145;
+  --color-primary: #2D4354;
+  --color-primary-foreground: #FED7A5;
+  --color-accent: #85523F;
+  --color-accent-foreground: #FFF6E8;
+  --color-highlight: #F2C080;
+  --color-highlight-foreground: #20212B;
+  --color-success: #495948;
+  --color-success-foreground: #FFF6E8;
+  --color-icon: #73766A;
+
+  --accent-sky: #5BB8E8;
+  --accent-sky-strong: #16628B;
+  --accent-sky-soft: rgba(91, 184, 232, 0.18);
+
+  --color-theme-accent: var(--accent-sky);
+  --color-theme-accent-strong: var(--accent-sky-strong);
+  --color-theme-accent-soft: var(--accent-sky-soft);
+  --color-theme-accent-foreground: #0B2533;
+}
+
+.dark {
+  --color-background: #062E33;
+  --color-surface: #0A3F46;
+  --color-surface-alt: #0D4E56;
+  --color-border: #176A74;
+  --color-text: #F4FBF9;
+  --color-text-muted: #A1CCA6;
+  --color-primary: #23CED9;
+  --color-primary-foreground: #042327;
+  --color-accent: #FCA47C;
+  --color-accent-foreground: #2B1106;
+  --color-highlight: #F9D779;
+  --color-highlight-foreground: #241B03;
+  --color-success: #A1CCA6;
+  --color-success-foreground: #062E33;
+  --color-icon: #A1CCA6;
+
+  --accent-yellow: #F9D779;
+  --accent-yellow-soft: rgba(249, 215, 121, 0.15);
+
+  --color-theme-accent: var(--accent-yellow);
+  --color-theme-accent-strong: var(--accent-yellow);
+  --color-theme-accent-soft: var(--accent-yellow-soft);
+  --color-theme-accent-foreground: #042327;
+}
+
+@theme inline {
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
+  --color-border: var(--color-border);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-primary: var(--color-primary);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-highlight: var(--color-highlight);
+  --color-highlight-foreground: var(--color-highlight-foreground);
+  --color-success: var(--color-success);
+  --color-success-foreground: var(--color-success-foreground);
+  --color-icon: var(--color-icon);
+  --color-theme-accent: var(--color-theme-accent);
+  --color-theme-accent-strong: var(--color-theme-accent-strong);
+  --color-theme-accent-soft: var(--color-theme-accent-soft);
+  --color-theme-accent-foreground: var(--color-theme-accent-foreground);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-white text-slate-900 antialiased transition-colors duration-150 dark:bg-slate-950 dark:text-slate-100;
+    @apply bg-background text-text antialiased transition-colors duration-150;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-theme-accent-strong);
+    outline-offset: 2px;
   }
 }

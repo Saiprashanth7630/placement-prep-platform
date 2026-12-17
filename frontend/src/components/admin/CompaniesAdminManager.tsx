@@ -63,9 +63,9 @@ function toSlug(value: string): string {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500';
+  'w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-text placeholder:text-text-muted/70 focus:border-theme-accent-strong focus:outline-none';
 
-const labelClass = 'block text-xs font-semibold text-slate-700 dark:text-slate-300';
+const labelClass = 'block text-xs font-semibold text-text-muted';
 
 export function CompaniesAdminManager() {
   const [companies, setCompanies] = useState<AdminCompanyRecord[]>([]);
@@ -325,20 +325,20 @@ export function CompaniesAdminManager() {
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+          <h1 className="border-l-4 border-theme-accent-strong pl-3 text-2xl font-bold tracking-tight text-text sm:text-3xl">
             Manage Companies &amp; Experiences
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-text-muted">
             Add companies, edit details, and publish interview experiences.
           </p>
         </div>
 
         <Link
           href="/companies"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text transition hover:bg-surface-alt"
         >
           <span>View Public Page</span>
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <ExternalLink className="h-4 w-4 text-icon" aria-hidden="true" />
         </Link>
       </div>
 
@@ -347,8 +347,8 @@ export function CompaniesAdminManager() {
           role="status"
           className={`mt-6 rounded-xl border px-4 py-3 text-sm font-medium ${
             feedback.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-              : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'
+              ? 'border-success/50 bg-success/15 text-success'
+              : 'border-accent/50 bg-accent/15 text-accent'
           }`}
         >
           {feedback.text}
@@ -360,17 +360,17 @@ export function CompaniesAdminManager() {
         <div className="lg:col-span-5">
           <form
             onSubmit={handleCompanySubmit}
-            className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-border bg-surface p-6"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-text">
                 {editingCompanyId !== null ? 'Edit Company' : 'Add New Company'}
               </h2>
               {editingCompanyId !== null && (
                 <button
                   type="button"
                   onClick={resetCompanyForm}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  className="text-xs font-semibold text-text-muted hover:text-text"
                 >
                   Cancel edit
                 </button>
@@ -469,14 +469,14 @@ export function CompaniesAdminManager() {
                 />
               </div>
 
-              <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+              <label className="flex items-center gap-2.5 text-sm text-text">
                 <input
                   type="checkbox"
                   checked={companyForm.published}
                   onChange={(e) =>
                     setCompanyForm((prev) => ({ ...prev, published: e.target.checked }))
                   }
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="h-4 w-4 rounded border-border accent-primary"
                 />
                 <span>Published on public site</span>
               </label>
@@ -484,7 +484,7 @@ export function CompaniesAdminManager() {
               <button
                 type="submit"
                 disabled={savingCompany}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -501,8 +501,8 @@ export function CompaniesAdminManager() {
 
         {/* Right: Existing Companies List */}
         <div className="lg:col-span-7">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-border bg-surface p-6">
+            <h2 className="text-lg font-bold text-text">
               Companies ({companies.length})
             </h2>
 
@@ -511,14 +511,14 @@ export function CompaniesAdminManager() {
                 {[1, 2, 3].map((item) => (
                   <div
                     key={item}
-                    className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800"
+                    className="h-20 animate-pulse rounded-xl bg-surface-alt"
                   />
                 ))}
               </div>
             ) : companies.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
-                <Building2 className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-                <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+              <div className="mt-4 rounded-xl border border-dashed border-border p-8 text-center">
+                <Building2 className="mx-auto h-8 w-8 text-icon" aria-hidden="true" />
+                <p className="mt-2 text-sm font-medium text-text-muted">
                   No companies yet. Create your first company using the form.
                 </p>
               </div>
@@ -531,30 +531,30 @@ export function CompaniesAdminManager() {
                       key={company.id}
                       className={`rounded-xl border p-4 transition ${
                         isSelected
-                          ? 'border-indigo-400 bg-indigo-50/40 dark:border-indigo-700 dark:bg-indigo-950/20'
-                          : 'border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-950/40'
+                          ? 'border-theme-accent-strong bg-theme-accent-soft'
+                          : 'border-border bg-surface-alt/30'
                       }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                            <h3 className="text-base font-bold text-text">
                               {company.name}
                             </h3>
-                            <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                            <span className="rounded-full bg-surface-alt px-2 py-0.5 text-xs font-medium text-text">
                               {COMPANY_TYPE_LABELS[company.type]}
                             </span>
                             <span
                               className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                                 company.published
-                                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                                  : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                  ? 'bg-success text-success-foreground'
+                                  : 'bg-highlight text-highlight-foreground'
                               }`}
                             >
                               {company.published ? 'Published' : 'Draft'}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                          <p className="mt-1 text-xs text-text-muted">
                             /{company.slug} · {company.experienceCount}{' '}
                             {company.experienceCount === 1 ? 'experience' : 'experiences'}
                           </p>
@@ -567,7 +567,7 @@ export function CompaniesAdminManager() {
                               resetExperienceForm();
                               void loadCompanyDetail(company.id);
                             }}
-                            className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-300"
+                            className="rounded-lg border border-primary/50 bg-surface px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
                           >
                             Experiences
                           </button>
@@ -575,7 +575,7 @@ export function CompaniesAdminManager() {
                           {company.published && (
                             <Link
                               href={`/companies/${company.slug}`}
-                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                              className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-text hover:bg-surface-alt"
                             >
                               View
                             </Link>
@@ -585,9 +585,9 @@ export function CompaniesAdminManager() {
                             type="button"
                             onClick={() => handleEditCompany(company)}
                             aria-label={`Edit ${company.name}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-text hover:bg-surface-alt"
                           >
-                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                            <Pencil className="h-3.5 w-3.5 text-icon" aria-hidden="true" />
                             <span>Edit</span>
                           </button>
 
@@ -595,7 +595,7 @@ export function CompaniesAdminManager() {
                             type="button"
                             onClick={() => void handleDeleteCompany(company)}
                             aria-label={`Delete ${company.name}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-400"
+                            className="inline-flex items-center gap-1 rounded-lg border border-accent/50 bg-surface px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-accent-foreground"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Delete</span>
@@ -613,13 +613,13 @@ export function CompaniesAdminManager() {
 
       {/* Selected Company Experiences Manager */}
       {selectedCompany && (
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+        <div className="mt-8 rounded-2xl border border-border bg-surface p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h2 className="text-xl font-bold text-text">
                 Experiences for {selectedCompany.name}
               </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-sm text-text-muted">
                 Add or edit interview rounds, questions (Markdown supported), and tips.
               </p>
             </div>
@@ -629,7 +629,7 @@ export function CompaniesAdminManager() {
                 setSelectedCompany(null);
                 resetExperienceForm();
               }}
-              className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+              className="text-xs font-semibold text-text-muted hover:text-text"
             >
               Close
             </button>
@@ -639,14 +639,14 @@ export function CompaniesAdminManager() {
             {/* Experience Form */}
             <form onSubmit={handleExperienceSubmit} className="space-y-4 lg:col-span-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                <h3 className="text-base font-bold text-text">
                   {editingExperienceId !== null ? 'Edit Experience' : 'Add Experience'}
                 </h3>
                 {editingExperienceId !== null && (
                   <button
                     type="button"
                     onClick={resetExperienceForm}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400"
+                    className="text-xs font-semibold text-text-muted hover:text-text"
                   >
                     Cancel edit
                   </button>
@@ -765,7 +765,7 @@ export function CompaniesAdminManager() {
               <button
                 type="submit"
                 disabled={savingExperience}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -780,7 +780,7 @@ export function CompaniesAdminManager() {
 
             {/* Existing Experiences List */}
             <div className="lg:col-span-6">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              <h3 className="text-base font-bold text-text">
                 Entries ({selectedCompany.experiences.length})
               </h3>
 
@@ -789,13 +789,13 @@ export function CompaniesAdminManager() {
                   {[1, 2].map((item) => (
                     <div
                       key={item}
-                      className="h-24 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800"
+                      className="h-24 animate-pulse rounded-xl bg-surface-alt"
                     />
                   ))}
                 </div>
               ) : selectedCompany.experiences.length === 0 ? (
-                <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-6 text-center dark:border-slate-700">
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                <div className="mt-4 rounded-xl border border-dashed border-border p-6 text-center">
+                  <p className="text-sm text-text-muted">
                     No experiences added for {selectedCompany.name} yet.
                   </p>
                 </div>
@@ -804,14 +804,14 @@ export function CompaniesAdminManager() {
                   {selectedCompany.experiences.map((exp) => (
                     <div
                       key={exp.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/40"
+                      className="rounded-xl border border-border bg-surface-alt/40 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-sm font-bold text-slate-900 dark:text-white">
+                          <h4 className="text-sm font-bold text-text">
                             {exp.title}
                           </h4>
-                          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                          <p className="mt-0.5 text-xs text-text-muted">
                             Difficulty {exp.difficulty}/5{exp.year ? ` · ${exp.year}` : ''}
                           </p>
                         </div>
@@ -820,15 +820,15 @@ export function CompaniesAdminManager() {
                           <button
                             type="button"
                             onClick={() => handleEditExperience(exp)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                            className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-text hover:bg-surface-alt"
                           >
-                            <Pencil className="h-3 w-3" aria-hidden="true" />
+                            <Pencil className="h-3 w-3 text-icon" aria-hidden="true" />
                             <span>Edit</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleDeleteExperience(exp)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-400"
+                            className="inline-flex items-center gap-1 rounded-lg border border-accent/50 bg-surface px-2.5 py-1 text-xs font-semibold text-accent hover:bg-accent hover:text-accent-foreground"
                           >
                             <Trash2 className="h-3 w-3" aria-hidden="true" />
                             <span>Delete</span>

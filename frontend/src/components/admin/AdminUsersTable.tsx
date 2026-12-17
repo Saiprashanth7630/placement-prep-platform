@@ -31,14 +31,14 @@ function UserCellAvatar({ user }: { user: AdminUserRecord }) {
         unoptimized
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="h-8 w-8 shrink-0 rounded-full border border-slate-200 object-cover dark:border-slate-700"
+        className="h-8 w-8 shrink-0 rounded-full border border-border object-cover"
       />
     );
   }
 
   const initial = user.name.trim().charAt(0).toUpperCase() || 'U';
   return (
-    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-alt text-xs font-semibold text-text">
       {initial}
     </span>
   );
@@ -109,17 +109,17 @@ export function AdminUsersTable() {
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+          <h1 className="border-l-4 border-theme-accent-strong pl-3 text-2xl font-bold tracking-tight text-text sm:text-3xl">
             Users ({total})
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-text-muted">
             Registered users with sign-up date, last login, role, and downloads.
           </p>
         </div>
 
         <div className="relative w-full sm:w-72">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-icon"
             aria-hidden="true"
           />
           <input
@@ -128,7 +128,7 @@ export function AdminUsersTable() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by name or email..."
             aria-label="Search users"
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            className="w-full rounded-xl border border-border bg-surface py-2 pr-9 pl-10 text-sm text-text placeholder:text-text-muted/70 focus:border-theme-accent-strong focus:outline-none"
           />
           {searchInput && (
             <button
@@ -139,7 +139,7 @@ export function AdminUsersTable() {
                 setPage(1);
               }}
               aria-label="Clear search"
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-icon hover:text-text"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -150,26 +150,26 @@ export function AdminUsersTable() {
       {error && (
         <div
           role="alert"
-          className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+          className="mt-6 rounded-xl border border-accent/50 bg-accent/15 px-4 py-3 text-sm font-medium text-accent"
         >
           {error}
         </div>
       )}
 
-      <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-surface">
         {loading ? (
           <div className="space-y-3 p-6">
             {[1, 2, 3, 4, 5].map((item) => (
               <div
                 key={item}
-                className="h-12 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800"
+                className="h-12 animate-pulse rounded-xl bg-surface-alt"
               />
             ))}
           </div>
         ) : users.length === 0 ? (
           <div className="p-10 text-center">
-            <Users className="mx-auto h-9 w-9 text-slate-400" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
+            <Users className="mx-auto h-9 w-9 text-icon" aria-hidden="true" />
+            <p className="mt-3 text-sm font-semibold text-text">
               {debouncedSearch ? 'No users match your search' : 'No registered users yet'}
             </p>
           </div>
@@ -177,7 +177,7 @@ export function AdminUsersTable() {
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
+                <tr className="border-b border-border bg-surface-alt/60 text-xs font-semibold tracking-wider text-text-muted uppercase">
                   <th className="px-4 py-3.5">Name</th>
                   <th className="px-4 py-3.5">Email</th>
                   <th className="px-4 py-3.5">Role</th>
@@ -186,41 +186,41 @@ export function AdminUsersTable() {
                   <th className="px-4 py-3.5">Last Login</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-border">
                 {users.map((user) => (
                   <tr
                     key={user.id}
-                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                    className="transition-colors hover:bg-theme-accent-soft"
                   >
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
                         <UserCellAvatar user={user} />
-                        <span className="font-semibold text-slate-900 dark:text-white">
+                        <span className="font-semibold text-text">
                           {user.name}
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-text-muted">
                       {user.email}
                     </td>
                     <td className="px-4 py-3.5">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           user.role === 'ADMIN'
-                            ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300'
-                            : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                            ? 'bg-theme-accent-soft text-theme-accent-strong'
+                            : 'bg-surface-alt text-text'
                         }`}
                       >
                         {user.role}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
+                    <td className="px-4 py-3.5 text-text-muted">
                       {user.downloadCount}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-text-muted">
                       {formatDateTime(user.createdAt)}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-text-muted">
                       {formatDateTime(user.lastLoginAt)}
                     </td>
                   </tr>
@@ -232,8 +232,8 @@ export function AdminUsersTable() {
 
         {/* Pagination */}
         {!loading && totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 dark:border-slate-800">
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+          <div className="flex items-center justify-between border-t border-border px-4 py-3">
+            <p className="text-xs text-text-muted">
               Page {page} of {totalPages}
             </p>
             <div className="flex items-center gap-2">
@@ -241,19 +241,19 @@ export function AdminUsersTable() {
                 type="button"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:bg-surface-alt disabled:opacity-50"
               >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronLeft className="h-3.5 w-3.5 text-icon" aria-hidden="true" />
                 <span>Previous</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text hover:bg-surface-alt disabled:opacity-50"
               >
                 <span>Next</span>
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ChevronRight className="h-3.5 w-3.5 text-icon" aria-hidden="true" />
               </button>
             </div>
           </div>

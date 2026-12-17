@@ -48,15 +48,15 @@ function LoginContent() {
 
   return (
     <section className="mx-auto flex min-h-[calc(100vh-12rem)] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-2xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="w-full rounded-2xl border border-border bg-surface p-8 shadow-sm">
         <div className="text-center">
-          <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
             PP
           </span>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-text">
             Sign in to PlacementPrep
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-text-muted">
             Use your Google account to unlock downloadable study sheets, checklists, and
             placement resources.
           </p>
@@ -64,9 +64,9 @@ function LoginContent() {
 
         <div className="mt-8">
           {isLoading ? (
-            <div className="mx-auto h-10 w-[280px] animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
+            <div className="mx-auto h-10 w-[280px] animate-pulse rounded-md bg-surface-alt" />
           ) : user ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <div className="rounded-xl border border-success/40 bg-success/15 p-4 text-center text-sm text-success">
               Signed in as <span className="font-semibold">{user.name}</span>. Redirecting...
             </div>
           ) : (
@@ -79,7 +79,7 @@ function LoginContent() {
         </div>
 
         {submitting && (
-          <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-4 text-center text-sm text-text-muted">
             Verifying your Google account...
           </p>
         )}
@@ -87,16 +87,16 @@ function LoginContent() {
         {errorMessage && (
           <div
             role="alert"
-            className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-center text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+            className="mt-4 rounded-xl border border-accent/50 bg-accent/15 p-3 text-center text-sm text-accent"
           >
             {errorMessage}
           </div>
         )}
 
-        <p className="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-6 text-center text-xs text-text-muted">
           Public round guides, company experiences, and AI news remain open without signing
           in.{' '}
-          <Link href="/" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+          <Link href="/" className="font-medium text-theme-accent-strong hover:underline">
             Back to home
           </Link>
         </p>
@@ -110,7 +110,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <section className="mx-auto flex min-h-[calc(100vh-12rem)] max-w-md items-center px-4 py-12">
-          <div className="h-72 w-full animate-pulse rounded-2xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-900" />
+          <div className="h-72 w-full animate-pulse rounded-2xl border border-border bg-surface-alt" />
         </section>
       }
     >

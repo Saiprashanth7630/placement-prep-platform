@@ -6,6 +6,7 @@ import {
   Calendar,
   Lightbulb,
   MessageSquareText,
+  Star,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -21,16 +22,23 @@ interface CompanyDetailViewProps {
 
 function DifficultyBadge({ difficulty }: { difficulty: number }) {
   const clamped = Math.max(1, Math.min(5, difficulty));
-  const colorClass =
-    clamped >= 4
-      ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'
-      : clamped === 3
-        ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300'
-        : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${colorClass}`}>
-      <span>Difficulty {clamped}/5</span>
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-theme-accent-soft px-2.5 py-0.5 text-xs font-semibold text-theme-accent-strong"
+      aria-label={`Difficulty ${clamped} out of 5`}
+    >
+      <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <Star
+            key={star}
+            className={`h-3 w-3 ${
+              star <= clamped ? 'fill-current text-theme-accent-strong' : 'opacity-30'
+            }`}
+          />
+        ))}
+      </span>
+      <span>{clamped}/5</span>
     </span>
   );
 }
@@ -47,7 +55,7 @@ function CompanyHeaderLogo({ name, logoUrl }: { name: string; logoUrl: string | 
         height={64}
         unoptimized
         onError={() => setImgError(true)}
-        className="h-16 w-16 shrink-0 rounded-2xl border border-slate-200 bg-white object-contain p-1.5 dark:border-slate-700"
+        className="h-16 w-16 shrink-0 rounded-2xl border border-border bg-surface object-contain p-1.5"
       />
     );
   }
@@ -60,7 +68,7 @@ function CompanyHeaderLogo({ name, logoUrl }: { name: string; logoUrl: string | 
     .join('');
 
   return (
-    <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-lg font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+    <span className="inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-surface-alt text-lg font-bold text-text">
       {initials || 'C'}
     </span>
   );
@@ -113,9 +121,9 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
   if (loading) {
     return (
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
-        <div className="h-5 w-48 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-        <div className="mt-6 h-36 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-900" />
-        <div className="mt-6 h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-900" />
+        <div className="h-5 w-48 animate-pulse rounded bg-surface-alt" />
+        <div className="mt-6 h-36 animate-pulse rounded-2xl bg-surface-alt" />
+        <div className="mt-6 h-64 animate-pulse rounded-2xl bg-surface-alt" />
       </section>
     );
   }
@@ -123,12 +131,12 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
   if (notFound || errorMessage || !company) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 sm:p-12 dark:border-slate-800 dark:bg-slate-900/60">
-          <Building2 className="mx-auto h-10 w-10 text-slate-400" aria-hidden="true" />
-          <h1 className="mt-4 text-2xl font-bold text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-border bg-surface p-8 sm:p-12">
+          <Building2 className="mx-auto h-10 w-10 text-icon" aria-hidden="true" />
+          <h1 className="mt-4 text-2xl font-bold text-text">
             {notFound ? 'Company not found' : 'Could not load company'}
           </h1>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+          <p className="mt-2 text-sm text-text-muted sm:text-base">
             {notFound
               ? `We couldn't find a published company page for "${slug}".`
               : errorMessage ?? 'Please check that the backend is running and try again.'}
@@ -136,7 +144,7 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
           <div className="mt-6">
             <Link
               href="/companies"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-theme-accent-strong hover:underline"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back to Companies</span>
@@ -151,41 +159,38 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm">
-        <Link href="/" className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+        <Link href="/" className="text-text-muted hover:text-theme-accent-strong">
           Home
         </Link>
-        <span className="text-slate-400">/</span>
-        <Link
-          href="/companies"
-          className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
-        >
+        <span className="text-text-muted">/</span>
+        <Link href="/companies" className="text-text-muted hover:text-theme-accent-strong">
           Companies
         </Link>
-        <span className="text-slate-400">/</span>
-        <span className="truncate font-medium text-slate-900 dark:text-white">
+        <span className="text-text-muted">/</span>
+        <span className="truncate font-medium text-text">
           {company.name}
         </span>
       </nav>
 
       {/* Company header */}
-      <header className="mt-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-white p-6 sm:p-8 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950">
+      <header className="mt-6 rounded-2xl border border-border bg-gradient-to-br from-surface-alt/70 via-surface to-surface p-6 sm:p-8">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           <CompanyHeaderLogo name={company.name} logoUrl={company.logoUrl} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="inline-flex rounded-full bg-theme-accent-soft px-2.5 py-0.5 text-xs font-semibold text-theme-accent-strong">
                 {COMPANY_TYPE_LABELS[company.type]}
               </span>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-text-muted">
                 {company.experiences.length}{' '}
                 {company.experiences.length === 1 ? 'experience' : 'experiences'}
               </span>
             </div>
 
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-text sm:text-3xl">
               {company.name}
             </h1>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+            <p className="mt-2 text-sm leading-relaxed text-text-muted sm:text-base">
               {company.summary}
             </p>
           </div>
@@ -194,17 +199,17 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
 
       {/* Experiences */}
       <section className="mt-8">
-        <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <h2 className="border-l-4 border-theme-accent-strong pl-3 text-xl font-bold tracking-tight text-text">
           Interview Experiences
         </h2>
 
         {company.experiences.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-8 text-center dark:border-slate-700 dark:bg-slate-900/40">
-            <MessageSquareText className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-            <p className="mt-3 text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="mt-4 rounded-2xl border border-dashed border-border bg-surface-alt/40 p-8 text-center">
+            <MessageSquareText className="mx-auto h-8 w-8 text-icon" aria-hidden="true" />
+            <p className="mt-3 text-sm font-semibold text-text">
               No interview experiences added yet
             </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-text-muted">
               Experience breakdowns for {company.name} will show up here once published.
             </p>
           </div>
@@ -213,16 +218,16 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
             {company.experiences.map((exp) => (
               <div
                 key={exp.id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900/70"
+                className="rounded-2xl border border-border bg-surface p-6 sm:p-8"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
-                  <h3 className="text-lg font-bold text-slate-900 sm:text-xl dark:text-white">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+                  <h3 className="text-lg font-bold text-text sm:text-xl">
                     {exp.title}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2">
                     {exp.year && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                        <Calendar className="h-3 w-3" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-surface-alt px-2.5 py-0.5 text-xs font-medium text-text">
+                        <Calendar className="h-3 w-3 text-icon" aria-hidden="true" />
                         {exp.year}
                       </span>
                     )}
@@ -232,7 +237,7 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
 
                 <div className="mt-5 space-y-6">
                   <div>
-                    <h4 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                    <h4 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
                       Rounds &amp; Pattern
                     </h4>
                     <div className="mt-2">
@@ -241,8 +246,8 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
                   </div>
 
                   {exp.questions && (
-                    <div className="border-t border-slate-100 pt-5 dark:border-slate-800">
-                      <h4 className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+                    <div className="border-t border-border pt-5">
+                      <h4 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
                         Questions Asked
                       </h4>
                       <div className="mt-2">
@@ -252,12 +257,12 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
                   )}
 
                   {exp.tips && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-900/50 dark:bg-amber-950/30">
-                      <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-amber-800 uppercase dark:text-amber-300">
+                    <div className="rounded-xl border border-theme-accent/40 bg-theme-accent-soft p-4">
+                      <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-theme-accent-strong uppercase">
                         <Lightbulb className="h-4 w-4" aria-hidden="true" />
                         <span>Preparation Tips</span>
                       </div>
-                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-amber-950 dark:text-amber-100">
+                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-text">
                         {exp.tips}
                       </p>
                     </div>
@@ -269,10 +274,10 @@ export function CompanyDetailView({ slug }: CompanyDetailViewProps) {
         )}
       </section>
 
-      <div className="mt-10 border-t border-slate-200 pt-6 dark:border-slate-800">
+      <div className="mt-10 border-t border-border pt-6">
         <Link
           href="/companies"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-theme-accent-strong hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to all companies</span>

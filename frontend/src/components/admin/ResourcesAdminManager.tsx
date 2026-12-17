@@ -35,9 +35,9 @@ const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = ['.pdf', '.zip', '.docx'];
 
 const inputClass =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500';
+  'w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-text placeholder:text-text-muted/70 focus:border-theme-accent-strong focus:outline-none';
 
-const labelClass = 'block text-xs font-semibold text-slate-700 dark:text-slate-300';
+const labelClass = 'block text-xs font-semibold text-text-muted';
 
 export function ResourcesAdminManager() {
   const [resources, setResources] = useState<AdminResourceRecord[]>([]);
@@ -216,20 +216,20 @@ export function ResourcesAdminManager() {
     <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+          <h1 className="border-l-4 border-theme-accent-strong pl-3 text-2xl font-bold tracking-tight text-text sm:text-3xl">
             Manage Resources
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-text-muted">
             Upload PDF, ZIP, or DOCX study materials (max 10 MB) and manage access rules.
           </p>
         </div>
 
         <Link
           href="/resources"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text transition hover:bg-surface-alt"
         >
           <span>View Public Page</span>
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <ExternalLink className="h-4 w-4 text-icon" aria-hidden="true" />
         </Link>
       </div>
 
@@ -238,8 +238,8 @@ export function ResourcesAdminManager() {
           role="status"
           className={`mt-6 rounded-xl border px-4 py-3 text-sm font-medium ${
             feedback.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
-              : 'border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300'
+              ? 'border-success/50 bg-success/15 text-success'
+              : 'border-accent/50 bg-accent/15 text-accent'
           }`}
         >
           {feedback.text}
@@ -251,17 +251,17 @@ export function ResourcesAdminManager() {
         <div className="lg:col-span-5">
           <form
             onSubmit={handleSubmit}
-            className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+            className="rounded-2xl border border-border bg-surface p-6"
           >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              <h2 className="text-lg font-bold text-text">
                 {editingId !== null ? 'Edit Resource' : 'Upload New Resource'}
               </h2>
               {editingId !== null && (
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                  className="text-xs font-semibold text-text-muted hover:text-text"
                 >
                   Cancel edit
                 </button>
@@ -359,10 +359,10 @@ export function ResourcesAdminManager() {
                   type="file"
                   accept=".pdf,.zip,.docx,application/pdf,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={handleFileChange}
-                  className="mt-1 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100 dark:text-slate-300 dark:file:bg-indigo-950 dark:file:text-indigo-300"
+                  className="mt-1 block w-full text-sm text-text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-2 file:text-xs file:font-semibold file:text-primary-foreground hover:file:opacity-90"
                 />
                 {selectedFile && (
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  <p className="mt-1 text-xs text-text-muted">
                     Selected: {selectedFile.name} (
                     {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB)
                   </p>
@@ -370,26 +370,26 @@ export function ResourcesAdminManager() {
               </div>
 
               <div className="space-y-2 pt-1">
-                <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <label className="flex items-center gap-2.5 text-sm text-text">
                   <input
                     type="checkbox"
                     checked={form.requiresLogin}
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, requiresLogin: e.target.checked }))
                     }
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="h-4 w-4 rounded border-border accent-primary"
                   />
                   <span>Require Google login to download</span>
                 </label>
 
-                <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                <label className="flex items-center gap-2.5 text-sm text-text">
                   <input
                     type="checkbox"
                     checked={form.published}
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, published: e.target.checked }))
                     }
-                    className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="h-4 w-4 rounded border-border accent-primary"
                   />
                   <span>Published on public site</span>
                 </label>
@@ -398,7 +398,7 @@ export function ResourcesAdminManager() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -415,8 +415,8 @@ export function ResourcesAdminManager() {
 
         {/* Right: Existing Resources List */}
         <div className="lg:col-span-7">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+          <div className="rounded-2xl border border-border bg-surface p-6">
+            <h2 className="text-lg font-bold text-text">
               Resources ({resources.length})
             </h2>
 
@@ -425,14 +425,14 @@ export function ResourcesAdminManager() {
                 {[1, 2, 3].map((item) => (
                   <div
                     key={item}
-                    className="h-20 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800"
+                    className="h-20 animate-pulse rounded-xl bg-surface-alt"
                   />
                 ))}
               </div>
             ) : resources.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-300 p-8 text-center dark:border-slate-700">
-                <FolderOpen className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-                <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+              <div className="mt-4 rounded-xl border border-dashed border-border p-8 text-center">
+                <FolderOpen className="mx-auto h-8 w-8 text-icon" aria-hidden="true" />
+                <p className="mt-2 text-sm font-medium text-text-muted">
                   No resources uploaded yet. Upload your first PDF, ZIP, or DOCX file.
                 </p>
               </div>
@@ -441,37 +441,37 @@ export function ResourcesAdminManager() {
                 {resources.map((resource) => (
                   <div
                     key={resource.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-950/40"
+                    className="rounded-xl border border-border bg-surface-alt/40 p-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                          <h3 className="text-base font-bold text-text">
                             {resource.title}
                           </h3>
-                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                          <span className="rounded-full bg-theme-accent-soft px-2 py-0.5 text-xs font-semibold text-theme-accent-strong">
                             {resource.category}
                           </span>
-                          <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                          <span className="rounded-full bg-surface-alt px-2 py-0.5 text-xs font-medium text-text">
                             {resource.fileType}
                           </span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                               resource.published
-                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                ? 'bg-success text-success-foreground'
+                                : 'bg-accent text-accent-foreground'
                             }`}
                           >
                             {resource.published ? 'Published' : 'Draft'}
                           </span>
                           {resource.requiresLogin && (
-                            <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                              <Lock className="h-3 w-3" aria-hidden="true" />
+                            <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                              <Lock className="h-3 w-3 text-icon" aria-hidden="true" />
                               Login required
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs text-text-muted">
                           {resource.downloadCount}{' '}
                           {resource.downloadCount === 1 ? 'download' : 'downloads'}
                           {resource.round ? ` · ${resource.round.name}` : ''}
@@ -482,15 +482,15 @@ export function ResourcesAdminManager() {
                         <button
                           type="button"
                           onClick={() => handleEdit(resource)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-text hover:bg-surface-alt"
                         >
-                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Pencil className="h-3.5 w-3.5 text-icon" aria-hidden="true" />
                           <span>Edit</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleDelete(resource)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-400"
+                          className="inline-flex items-center gap-1 rounded-lg border border-accent/50 bg-surface px-2.5 py-1.5 text-xs font-semibold text-accent hover:bg-accent hover:text-accent-foreground"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Delete</span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { useSiteSettings } from '@/providers/SiteSettingsProvider';
 
@@ -29,17 +29,17 @@ export function AboutSection() {
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         {/* About me & social links */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900/50">
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+        <div className="rounded-2xl border border-border bg-surface-alt/50 p-6 sm:p-8 lg:col-span-5">
+          <h2 className="border-l-4 border-theme-accent-strong pl-3 text-xl font-bold tracking-tight text-text sm:text-2xl">
             About Me &amp; This Site
           </h2>
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text-muted sm:text-base">
             {settings.bio}
           </p>
 
           {hasSocialLinks && (
             <div className="mt-6">
-              <p className="text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+              <p className="text-xs font-semibold tracking-wider text-text-muted uppercase">
                 Follow Along
               </p>
               <div className="mt-3 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
@@ -48,7 +48,7 @@ export function AboutSection() {
                     href={settings.youtubeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 dark:border-red-900/50 dark:bg-slate-950 dark:text-red-400 dark:hover:bg-red-950/30"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-accent/50 bg-surface px-4 py-2.5 text-sm font-semibold text-accent transition hover:bg-accent hover:text-accent-foreground"
                   >
                     <YouTubeIcon />
                     <span>YouTube</span>
@@ -61,7 +61,7 @@ export function AboutSection() {
                     href={settings.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-4 py-2.5 text-sm font-semibold text-pink-600 transition hover:bg-pink-50 dark:border-pink-900/50 dark:bg-slate-950 dark:text-pink-400 dark:hover:bg-pink-950/30"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-primary/50 bg-surface px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary hover:text-primary-foreground"
                   >
                     <InstagramIcon />
                     <span>Instagram</span>
@@ -75,10 +75,10 @@ export function AboutSection() {
 
         {/* Purpose of the site */}
         <div className="lg:col-span-7">
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl dark:text-white">
+          <h2 className="border-l-4 border-theme-accent-strong pl-3 text-xl font-bold tracking-tight text-text sm:text-2xl">
             What You Can Expect
           </h2>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+          <p className="mt-2 text-sm text-text-muted sm:text-base">
             Everything built around one goal: helping you clear campus placements with clarity.
           </p>
 
@@ -86,12 +86,15 @@ export function AboutSection() {
             {expectations.map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-indigo-200 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-indigo-900"
+                className="rounded-2xl border border-border bg-surface p-5 transition hover:border-theme-accent-strong"
               >
-                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 shrink-0 text-theme-accent-strong" aria-hidden="true" />
+                  <h3 className="text-base font-semibold text-text">
+                    {item.title}
+                  </h3>
+                </div>
+                <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
                   {item.description}
                 </p>
               </div>

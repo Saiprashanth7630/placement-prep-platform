@@ -83,10 +83,10 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
   if (loading) {
     return (
       <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12">
-        <div className="h-5 w-48 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-        <div className="mt-6 h-10 w-3/4 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
-        <div className="mt-3 h-5 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-        <div className="mt-8 h-80 animate-pulse rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900" />
+        <div className="h-5 w-48 animate-pulse rounded bg-surface-alt" />
+        <div className="mt-6 h-10 w-3/4 animate-pulse rounded-lg bg-surface-alt" />
+        <div className="mt-3 h-5 w-full animate-pulse rounded bg-surface-alt" />
+        <div className="mt-8 h-80 animate-pulse rounded-2xl border border-border bg-surface-alt" />
       </section>
     );
   }
@@ -94,12 +94,12 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
   if (notFound || errorMessage || !round) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-8 sm:p-12 dark:border-slate-800 dark:bg-slate-900/60">
-          <BookOpen className="mx-auto h-10 w-10 text-slate-400" aria-hidden="true" />
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+        <div className="rounded-2xl border border-border bg-surface p-8 sm:p-12">
+          <BookOpen className="mx-auto h-10 w-10 text-icon" aria-hidden="true" />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-text">
             {notFound ? 'Placement round not found' : 'Could not load round guide'}
           </h1>
-          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-400">
+          <p className="mt-2 text-sm text-text-muted sm:text-base">
             {notFound
               ? `We couldn't find a published placement guide for "${slug}".`
               : errorMessage ?? 'Please make sure the backend server is running and try again.'}
@@ -111,7 +111,7 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
                 <Link
                   key={item.id}
                   href={`/placement/${item.slug}`}
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-indigo-700"
+                  className="rounded-lg border border-border bg-surface-alt/50 px-3.5 py-2 text-sm font-medium text-text transition hover:border-primary hover:text-primary"
                 >
                   {item.name}
                 </Link>
@@ -122,7 +122,7 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
           <div className="mt-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-theme-accent-strong hover:underline"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back to Home</span>
@@ -145,13 +145,13 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
     <article className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm">
-        <Link href="/" className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+        <Link href="/" className="text-text-muted hover:text-theme-accent-strong">
           Home
         </Link>
-        <span className="text-slate-400">/</span>
-        <span className="text-slate-500 dark:text-slate-400">Placement Prep</span>
-        <span className="text-slate-400">/</span>
-        <span className="truncate font-medium text-slate-900 dark:text-white">
+        <span className="text-text-muted">/</span>
+        <span className="text-text-muted">Placement Prep</span>
+        <span className="text-text-muted">/</span>
+        <span className="truncate font-medium text-text">
           {round.name}
         </span>
       </nav>
@@ -167,8 +167,8 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
                 href={`/placement/${item.slug}`}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
                   active
-                    ? 'bg-indigo-600 text-white dark:bg-indigo-500'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                    ? 'bg-theme-accent-soft text-theme-accent-strong ring-1 ring-theme-accent-strong'
+                    : 'border border-border bg-surface text-text-muted hover:bg-theme-accent-soft hover:text-theme-accent-strong'
                 }`}
               >
                 {item.name}
@@ -179,31 +179,31 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
       )}
 
       {/* Header */}
-      <header className="mt-6 rounded-2xl border border-slate-200 bg-gradient-to-br from-indigo-50/70 via-white to-white p-6 sm:p-8 dark:border-slate-800 dark:from-indigo-950/30 dark:via-slate-900 dark:to-slate-900">
+      <header className="mt-6 rounded-2xl border border-border bg-gradient-to-br from-surface-alt/70 via-surface to-surface p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-theme-accent-soft px-3 py-1 text-xs font-semibold text-theme-accent-strong">
             <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
             Placement Guide
           </span>
 
           {updatedDate && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="inline-flex items-center gap-1.5 text-xs text-text-muted">
+              <Calendar className="h-3.5 w-3.5 text-icon" aria-hidden="true" />
               Updated {updatedDate}
             </span>
           )}
         </div>
 
-        <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+        <h1 className="mt-4 text-2xl font-bold tracking-tight text-text sm:text-4xl">
           {round.name}
         </h1>
-        <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
+        <p className="mt-3 text-base leading-relaxed text-text-muted sm:text-lg">
           {round.summary}
         </p>
       </header>
 
       {/* Guide Markdown Content */}
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900/70">
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-6 sm:p-8">
         <MarkdownRenderer content={round.content} />
       </section>
 
@@ -211,32 +211,32 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
       <section className="mt-8">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="border-l-4 border-theme-accent-strong pl-3 text-xl font-bold tracking-tight text-text">
               Related Resources
             </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-text-muted">
               Downloadable sheets and prep material linked to {round.name}.
             </p>
           </div>
           <Link
             href="/resources"
-            className="shrink-0 text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            className="shrink-0 text-sm font-semibold text-theme-accent-strong hover:underline"
           >
             All resources
           </Link>
         </div>
 
         {round.resources.length === 0 ? (
-          <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center dark:border-slate-700 dark:bg-slate-900/40">
-            <FileText className="mx-auto h-7 w-7 text-slate-400" aria-hidden="true" />
-            <p className="mt-2 text-sm font-semibold text-slate-900 dark:text-white">
+          <div className="mt-4 rounded-2xl border border-dashed border-border bg-surface-alt/40 p-6 text-center">
+            <FileText className="mx-auto h-7 w-7 text-icon" aria-hidden="true" />
+            <p className="mt-2 text-sm font-semibold text-text">
               No resources linked to this round yet
             </p>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <p className="mt-1 text-sm text-text-muted">
               Check the{' '}
               <Link
                 href="/resources"
-                className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="font-medium text-theme-accent-strong hover:underline"
               >
                 Resources page
               </Link>{' '}
@@ -249,23 +249,23 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
               <Link
                 key={resource.id}
                 href="/resources"
-                className="group rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+                className="group rounded-2xl border border-border bg-surface p-5 transition hover:border-theme-accent-strong"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+                  <span className="inline-flex rounded-full bg-theme-accent-soft px-2.5 py-0.5 text-xs font-semibold text-theme-accent-strong">
                     {resource.category}
                   </span>
                   {resource.requiresLogin && (
-                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
-                      <Lock className="h-3 w-3" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                      <Lock className="h-3 w-3 text-icon" aria-hidden="true" />
                       Login required
                     </span>
                   )}
                 </div>
-                <h3 className="mt-3 text-base font-semibold text-slate-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-indigo-400">
+                <h3 className="mt-3 text-base font-semibold text-text group-hover:text-theme-accent-strong">
                   {resource.title}
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-sm text-slate-600 dark:text-slate-400">
+                <p className="mt-1.5 line-clamp-2 text-sm text-text-muted">
                   {resource.description}
                 </p>
               </Link>
@@ -278,18 +278,18 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
       {(prevRound || nextRound) && (
         <nav
           aria-label="Round navigation"
-          className="mt-10 grid gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2 dark:border-slate-800"
+          className="mt-10 grid gap-3 border-t border-border pt-6 sm:grid-cols-2"
         >
           <div>
             {prevRound && (
               <Link
                 href={`/placement/${prevRound.slug}`}
-                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+                className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4 transition hover:border-theme-accent-strong"
               >
-                <ArrowLeft className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4 shrink-0 text-icon" aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Previous round</p>
-                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                  <p className="text-xs text-text-muted">Previous round</p>
+                  <p className="truncate text-sm font-semibold text-text">
                     {prevRound.name}
                   </p>
                 </div>
@@ -300,15 +300,15 @@ export function RoundGuideView({ slug }: RoundGuideViewProps) {
             {nextRound && (
               <Link
                 href={`/placement/${nextRound.slug}`}
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 text-right transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-indigo-700"
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4 text-right transition hover:border-theme-accent-strong"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Next round</p>
-                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                  <p className="text-xs text-text-muted">Next round</p>
+                  <p className="truncate text-sm font-semibold text-text">
                     {nextRound.name}
                   </p>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-icon" aria-hidden="true" />
               </Link>
             )}
           </div>

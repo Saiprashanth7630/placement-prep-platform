@@ -47,9 +47,9 @@ const YOUTUBE_HOSTNAMES = new Set(['youtube.com', 'www.youtube.com', 'youtu.be']
 const INSTAGRAM_HOSTNAMES = new Set(['instagram.com', 'www.instagram.com']);
 
 const inputClass =
-  'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-500';
+  'w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-text placeholder:text-text-muted/70 focus:border-theme-accent-strong focus:outline-none';
 
-const labelClass = 'block text-xs font-semibold text-slate-700 dark:text-slate-300';
+const labelClass = 'block text-xs font-semibold text-text-muted';
 
 function validateHttpsDomainUrl(
   rawValue: string,
@@ -340,8 +340,8 @@ export function SiteSettingsManager() {
   if (loading || !form) {
     return (
       <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-        <div className="h-9 w-60 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
-        <div className="mt-6 h-96 animate-pulse rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900" />
+        <div className="h-9 w-60 animate-pulse rounded-lg bg-surface-alt" />
+        <div className="mt-6 h-96 animate-pulse rounded-2xl border border-border bg-surface-alt" />
       </section>
     );
   }
@@ -354,33 +354,33 @@ export function SiteSettingsManager() {
     <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+          <h1 className="border-l-4 border-theme-accent-strong pl-3 text-2xl font-bold tracking-tight text-text sm:text-3xl">
             Site Settings
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-1 text-sm text-text-muted">
             Update your profile photo, display name, tagline, bio, and social links shown on the home page.
           </p>
         </div>
 
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-text transition hover:bg-surface-alt"
         >
           <span>View Home Page</span>
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          <ExternalLink className="h-4 w-4 text-icon" aria-hidden="true" />
         </Link>
       </div>
 
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="mt-8 space-y-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900"
+        className="mt-8 space-y-6 rounded-2xl border border-border bg-surface p-6 sm:p-8"
       >
         {/* Profile Photo Upload + Live Preview + URL Fallback */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-950/40">
+        <div className="rounded-xl border border-border bg-surface-alt/40 p-4 sm:p-5">
           <p className={labelClass}>Profile Photo</p>
           <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-white bg-white shadow ring-2 ring-indigo-500/20 dark:border-slate-900 dark:bg-slate-900">
+            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-2 border-surface bg-surface shadow ring-2 ring-primary/30">
               <Image
                 src={previewUrl}
                 alt="Profile photo preview"
@@ -406,7 +406,7 @@ export function SiteSettingsManager() {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingPhoto}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
                 >
                   <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{uploadingPhoto ? 'Uploading...' : 'Upload Photo (JPG/PNG/WebP · max 2 MB)'}</span>
@@ -416,16 +416,16 @@ export function SiteSettingsManager() {
                   <button
                     type="button"
                     onClick={() => updateField('photoUrl', '')}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:bg-surface-alt"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <RotateCcw className="h-3.5 w-3.5 text-icon" aria-hidden="true" />
                     <span>Use default avatar</span>
                   </button>
                 )}
               </div>
 
               <div>
-                <label htmlFor="settings-photo-url" className="block text-xs text-slate-500 dark:text-slate-400">
+                <label htmlFor="settings-photo-url" className="block text-xs text-text-muted">
                   Or paste an https:// image URL
                 </label>
                 <input
@@ -437,7 +437,7 @@ export function SiteSettingsManager() {
                   className={`mt-1 ${inputClass}`}
                 />
                 {fieldErrors.photoUrl && (
-                  <p role="alert" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+                  <p role="alert" className="mt-1 text-xs font-medium text-accent">
                     {fieldErrors.photoUrl}
                   </p>
                 )}
@@ -452,7 +452,7 @@ export function SiteSettingsManager() {
             <label htmlFor="settings-display-name" className={labelClass}>
               Display Name
             </label>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-text-muted">
               {form.displayName.length}/{MAX_DISPLAY_NAME}
             </span>
           </div>
@@ -466,7 +466,7 @@ export function SiteSettingsManager() {
             className={`mt-1 ${inputClass}`}
           />
           {fieldErrors.displayName && (
-            <p role="alert" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-1 text-xs font-medium text-accent">
               {fieldErrors.displayName}
             </p>
           )}
@@ -478,7 +478,7 @@ export function SiteSettingsManager() {
             <label htmlFor="settings-tagline" className={labelClass}>
               Tagline
             </label>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-text-muted">
               {form.tagline.length}/{MAX_TAGLINE}
             </span>
           </div>
@@ -492,7 +492,7 @@ export function SiteSettingsManager() {
             className={`mt-1 ${inputClass}`}
           />
           {fieldErrors.tagline && (
-            <p role="alert" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-1 text-xs font-medium text-accent">
               {fieldErrors.tagline}
             </p>
           )}
@@ -504,7 +504,7 @@ export function SiteSettingsManager() {
             <label htmlFor="settings-bio" className={labelClass}>
               Bio (plain text)
             </label>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
+            <span className="text-xs text-text-muted">
               {form.bio.length}/{MAX_BIO}
             </span>
           </div>
@@ -518,7 +518,7 @@ export function SiteSettingsManager() {
             className={`mt-1 ${inputClass}`}
           />
           {fieldErrors.bio && (
-            <p role="alert" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+            <p role="alert" className="mt-1 text-xs font-medium text-accent">
               {fieldErrors.bio}
             </p>
           )}
@@ -539,7 +539,7 @@ export function SiteSettingsManager() {
               className={`mt-1 ${inputClass}`}
             />
             {fieldErrors.youtubeUrl && (
-              <p role="alert" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+              <p role="alert" className="mt-1 text-xs font-medium text-accent">
                 {fieldErrors.youtubeUrl}
               </p>
             )}
@@ -558,18 +558,18 @@ export function SiteSettingsManager() {
               className={`mt-1 ${inputClass}`}
             />
             {fieldErrors.instagramUrl && (
-              <p role="alert" className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+              <p role="alert" className="mt-1 text-xs font-medium text-accent">
                 {fieldErrors.instagramUrl}
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex items-center justify-end border-t border-slate-200 pt-5 dark:border-slate-800">
+        <div className="flex items-center justify-end border-t border-border pt-5">
           <button
             type="submit"
             disabled={saving || uploadingPhoto}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             <span>{saving ? 'Saving...' : 'Save Settings'}</span>
@@ -584,21 +584,21 @@ export function SiteSettingsManager() {
           aria-live="polite"
           className={`fixed right-4 bottom-4 z-50 flex max-w-sm items-start gap-3 rounded-2xl border px-4 py-3 shadow-lg ${
             toast.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/70 dark:bg-emerald-950 dark:text-emerald-200'
-              : 'border-red-200 bg-red-50 text-red-900 dark:border-red-900/70 dark:bg-red-950 dark:text-red-200'
+              ? 'border-success bg-success text-success-foreground'
+              : 'border-accent bg-accent text-accent-foreground'
           }`}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           ) : (
-            <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" aria-hidden="true" />
+            <XCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           )}
           <p className="flex-1 text-sm font-medium">{toast.message}</p>
           <button
             type="button"
             onClick={() => setToast(null)}
             aria-label="Dismiss notification"
-            className="text-current opacity-60 hover:opacity-100"
+            className="text-current opacity-80 hover:opacity-100"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
