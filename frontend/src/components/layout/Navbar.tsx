@@ -205,6 +205,11 @@ export function Navbar() {
           <Link href="/futurescope" className={navLinkClass(pathname.startsWith('/futurescope'))}>
             Futurescope
           </Link>
+          {user?.role === 'ADMIN' && (
+            <Link href="/admin/companies" className={navLinkClass(pathname.startsWith('/admin'))}>
+              Admin
+            </Link>
+          )}
         </div>
 
         {/* Desktop right actions */}
@@ -310,6 +315,11 @@ export function Navbar() {
             <Link href="/futurescope" className={navLinkClass(pathname.startsWith('/futurescope'))}>
               Futurescope
             </Link>
+            {user?.role === 'ADMIN' && (
+              <Link href="/admin/companies" className={navLinkClass(pathname.startsWith('/admin'))}>
+                Admin
+              </Link>
+            )}
 
             <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
               {isLoading ? (

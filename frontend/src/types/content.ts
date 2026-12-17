@@ -1,5 +1,7 @@
 export type PostType = 'BLOG' | 'AI_NEWS';
 
+export type CompanyType = 'PRODUCT' | 'SERVICE' | 'STARTUP' | 'OTHER';
+
 export interface RoundSummary {
   id: number;
   slug: string;
@@ -33,4 +35,46 @@ export interface PostSummary {
   sourceUrl: string | null;
   publishedAt: string | null;
   createdAt: string;
+}
+
+export interface CompanySummary {
+  id: number;
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  type: CompanyType;
+  summary: string;
+  createdAt: string;
+  experienceCount: number;
+}
+
+export interface CompanyExperience {
+  id: number;
+  companyId: number;
+  title: string;
+  roundsInfo: string;
+  questions: string | null;
+  tips: string | null;
+  difficulty: number;
+  year: number | null;
+  createdAt: string;
+}
+
+export interface CompanyDetail {
+  id: number;
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  type: CompanyType;
+  summary: string;
+  createdAt: string;
+  experiences: CompanyExperience[];
+}
+
+export interface AdminCompanyRecord extends CompanySummary {
+  published: boolean;
+}
+
+export interface AdminCompanyDetail extends AdminCompanyRecord {
+  experiences: CompanyExperience[];
 }
