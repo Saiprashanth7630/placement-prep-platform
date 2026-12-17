@@ -23,6 +23,7 @@ app.use(
       callback(new AppError('Not allowed by CORS', 403));
     },
     credentials: true,
+    exposedHeaders: ['Content-Disposition'],
   })
 );
 app.use(express.json({ limit: '100kb' }));

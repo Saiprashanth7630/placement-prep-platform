@@ -10,6 +10,12 @@ import {
   updateCompanyExperienceAdmin,
 } from '../controllers/company.controller';
 import {
+  createResourceAdmin,
+  deleteResourceAdmin,
+  listResourcesAdmin,
+  updateResourceAdmin,
+} from '../controllers/resource.controller';
+import {
   createRoundAdmin,
   deleteRoundAdmin,
   listRoundsAdmin,
@@ -17,6 +23,7 @@ import {
 } from '../controllers/round.controller';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { adminLimiter } from '../middleware/rateLimit';
+import { uploadResourceFile } from '../middleware/upload';
 
 const router = Router();
 
@@ -40,5 +47,10 @@ router.delete('/companies/:id', deleteCompanyAdmin);
 router.post('/companies/:id/experiences', createCompanyExperienceAdmin);
 router.put('/companies/:id/experiences/:experienceId', updateCompanyExperienceAdmin);
 router.delete('/companies/:id/experiences/:experienceId', deleteCompanyExperienceAdmin);
+
+router.get('/resources', listResourcesAdmin);
+router.post('/resources', uploadResourceFile.single('file'), createResourceAdmin);
+router.put('/resources/:id', uploadResourceFile.single('file'), updateResourceAdmin);
+router.delete('/resources/:id', deleteResourceAdmin);
 
 export default router;

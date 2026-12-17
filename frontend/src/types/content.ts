@@ -78,3 +78,27 @@ export interface AdminCompanyRecord extends CompanySummary {
 export interface AdminCompanyDetail extends AdminCompanyRecord {
   experiences: CompanyExperience[];
 }
+
+export interface ResourceRoundRef {
+  id: number;
+  slug: string;
+  name: string;
+}
+
+export interface ResourceItem {
+  id: number;
+  title: string;
+  description: string;
+  category: string;
+  fileType: string;
+  roundId: number | null;
+  round: ResourceRoundRef | null;
+  requiresLogin: boolean;
+  createdAt: string;
+}
+
+export interface AdminResourceRecord extends ResourceItem {
+  fileUrl: string;
+  published: boolean;
+  downloadCount: number;
+}

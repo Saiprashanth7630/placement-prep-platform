@@ -33,6 +33,30 @@ export async function requireAuth(
   }
 }
 
+export async function optionalAuth(
+  req: Request,
+  _res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const token: unknown = req.cookies?.[AUTH_COOKIE_NAME];
+    if (typeof token !== 'string' || !token) {
+      next();
+      return;
+    }
+
+    const userId = verifyAuthToken(token);
+    const user = await getUserById(userId);
+    if (user) {
+      req.user = user;
+    }
+    next();
+  } catch {
+    // Invalid/expired optional token simply leaves req.user undefined
+    next();
+  }
+}
+
 export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
   if (!req.user) {
     next(new AppError('Authentication required', 401));

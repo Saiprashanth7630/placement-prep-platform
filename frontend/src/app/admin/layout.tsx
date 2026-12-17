@@ -97,6 +97,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               Companies
             </Link>
+            <Link
+              href="/admin/resources"
+              className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                pathname.startsWith('/admin/resources')
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-700 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800'
+              }`}
+            >
+              Resources
+            </Link>
           </div>
         </div>
       </div>
