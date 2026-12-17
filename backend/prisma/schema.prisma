@@ -1,0 +1,116 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PostType {
+  BLOG
+  AI_NEWS
+}
+
+enum CompanyType {
+  PRODUCT
+  SERVICE
+  STARTUP
+  OTHER
+}
+
+model User {
+  id          Int        @id @default(autoincrement())
+  googleId    String     @unique
+  email       String     @unique
+  name        String
+  avatarUrl   String?
+  role        Role       @default(USER)
+  createdAt   DateTime   @default(now())
+  lastLoginAt DateTime   @default(now())
+  downloads   Download[]
+}
+
+model Round {
+  id         Int        @id @default(autoincrement())
+  slug       String     @unique        // oa, gd, technical, hr
+  name       String
+  summary    String     @db.Text
+  content    String     @db.LongText   // markdown
+  orderIndex Int        @default(0)
+  published  Boolean    @default(true)
+  resources  Resource[]
+  updatedAt  DateTime   @updatedAt
+}
+
+model Company {
+  id          Int                 @id @default(autoincrement())
+  slug        String              @unique
+  name        String
+  logoUrl     String?
+  type        CompanyType         @default(OTHER)
+  summary     String              @db.Text
+  published   Boolean             @default(true)
+  experiences CompanyExperience[]
+  createdAt   DateTime            @default(now())
+}
+
+model CompanyExperience {
+  id         Int      @id @default(autoincrement())
+  companyId  Int
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title      String
+  roundsInfo String   @db.LongText   // markdown: rounds and pattern
+  questions  String?  @db.LongText   // markdown
+  tips       String?  @db.Text
+  difficulty Int      @default(3)    // 1-5
+  year       Int?
+  createdAt  DateTime @default(now())
+  @@index([companyId])
+}
+
+model Resource {
+  id            Int        @id @default(autoincrement())
+  title         String
+  description   String     @db.Text
+  category      String                // DSA, Aptitude, Resume, HR ...
+  fileUrl       String
+  roundId       Int?
+  round         Round?     @relation(fields: [roundId], references: [id], onDelete: SetNull)
+  requiresLogin Boolean    @default(true)
+  published     Boolean    @default(true)
+  createdAt     DateTime   @default(now())
+  downloads     Download[]
+  @@index([roundId])
+}
+
+model Download {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  resourceId Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  @@index([userId])
+  @@index([resourceId])
+}
+
+model Post {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  type        PostType @default(BLOG)
+  title       String
+  excerpt     String?  @db.Text
+  content     String   @db.LongText   // markdown
+  coverUrl    String?
+  sourceUrl   String?                 // for AI_NEWS: link to original
+  published   Boolean  @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  @@index([type, published])
+}
