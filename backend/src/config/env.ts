@@ -15,6 +15,30 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().min(1, 'JWT_EXPIRES_IN is required'),
   GOOGLE_CLIENT_ID: z.string().min(1, 'GOOGLE_CLIENT_ID is required'),
   FRONTEND_URL: z.string().url('FRONTEND_URL must be a valid URL'),
+  ENABLE_CRON: z
+    .string()
+    .optional()
+    .default('false')
+    .transform((val) => val.trim().toLowerCase() === 'true'),
+  INGEST_INTERVAL_HOURS: z
+    .string()
+    .optional()
+    .transform((val) => {
+      const trimmed = val?.trim();
+      return trimmed ? Number(trimmed) : 6;
+    })
+    .pipe(
+      z
+        .number()
+        .int('INGEST_INTERVAL_HOURS must be an integer')
+        .min(1, 'INGEST_INTERVAL_HOURS must be at least 1')
+        .max(24, 'INGEST_INTERVAL_HOURS must be at most 24')
+    ),
+  INGEST_SECRET: z
+    .string()
+    .optional()
+    .default('')
+    .transform((val) => val.trim()),
 });
 
 const parsed = envSchema.safeParse(process.env);

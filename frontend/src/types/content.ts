@@ -165,3 +165,70 @@ export interface SiteSettings {
   instagramUrl: string | null;
   updatedAt: string;
 }
+
+export type NewsSourceKind = 'RSS' | 'HN';
+
+export interface NewsItem {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  coverUrl: string | null;
+  sourceUrl: string | null;
+  sourceName: string | null;
+  pinned: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+}
+
+export interface NewsListResponse {
+  items: NewsItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  lastUpdated: string | null;
+}
+
+export interface NewsSourceRecord {
+  id: number;
+  name: string;
+  feedUrl: string;
+  kind: NewsSourceKind;
+  enabled: boolean;
+  lastFetchedAt: string | null;
+  lastStatus: string | null;
+  lastError: string | null;
+  createdAt: string;
+}
+
+export interface NewsConfigRecord {
+  id: number;
+  includeKeywords: string;
+  excludeKeywords: string;
+  maxAgeDays: number;
+  retentionDays: number;
+  maxPerSourcePerRun: number;
+}
+
+export interface AdminNewsItem extends NewsItem {
+  published: boolean;
+  newsSourceId: number | null;
+}
+
+export interface AdminNewsItemsResponse {
+  items: AdminNewsItem[];
+  pagination: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface IngestRunSummary {
+  sourcesOk: number;
+  sourcesFailed: number;
+  added: number;
+  skipped: number;
+  removed: number;
+}

@@ -16,6 +16,18 @@ import {
   updateCompanyExperienceAdmin,
 } from '../controllers/company.controller';
 import {
+  createSourceAdmin,
+  deleteItemAdmin,
+  deleteSourceAdmin,
+  getConfigAdmin,
+  getItemsAdmin,
+  getNewsSourcesAdmin,
+  patchItemAdmin,
+  triggerIngestionAdmin,
+  updateConfigAdmin,
+  updateSourceAdmin,
+} from '../controllers/news.controller';
+import {
   createResourceAdmin,
   deleteResourceAdmin,
   listResourcesAdmin,
@@ -70,5 +82,19 @@ router.delete('/resources/:id', deleteResourceAdmin);
 
 router.put('/site-settings', saveSiteSettingsAdmin);
 router.post('/site-settings/photo', uploadSitePhoto.single('photo'), uploadSitePhotoAdmin);
+
+router.get('/news/sources', getNewsSourcesAdmin);
+router.post('/news/sources', createSourceAdmin);
+router.put('/news/sources/:id', updateSourceAdmin);
+router.delete('/news/sources/:id', deleteSourceAdmin);
+
+router.get('/news/config', getConfigAdmin);
+router.put('/news/config', updateConfigAdmin);
+
+router.post('/news/run', triggerIngestionAdmin);
+
+router.get('/news/items', getItemsAdmin);
+router.patch('/news/items/:id', patchItemAdmin);
+router.delete('/news/items/:id', deleteItemAdmin);
 
 export default router;

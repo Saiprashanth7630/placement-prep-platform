@@ -6,6 +6,7 @@ import {
   Building2,
   Download,
   FolderOpen,
+  Newspaper,
   SlidersHorizontal,
   TrendingUp,
   UserPlus,
@@ -423,6 +424,19 @@ export function AdminDashboard() {
             </h3>
             <p className="mt-1 text-xs text-text-muted">
               Edit home photo, bio &amp; links
+            </p>
+          </Link>
+
+          <Link
+            href="/admin/news"
+            className="group rounded-2xl border border-border bg-surface p-5 transition hover:border-theme-accent-strong"
+          >
+            <Newspaper className="h-6 w-6 text-theme-accent-strong" aria-hidden="true" />
+            <h3 className="mt-3 text-base font-bold text-text group-hover:text-theme-accent-strong">
+              AI Updates
+            </h3>
+            <p className="mt-1 text-xs text-text-muted">
+              Manage RSS/HN feeds, filters &amp; items
             </p>
           </Link>
         </div>

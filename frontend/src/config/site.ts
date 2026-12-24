@@ -63,7 +63,7 @@ export const siteConfig = {
         'Curated DSA, aptitude, resume, and HR prep sheets unlocked for free with a quick Google sign-in.',
     },
     {
-      title: 'Futurescope AI News',
+      title: 'AI Updates',
       description:
         'Concise summaries of important AI and tech updates with direct links back to original sources.',
     },

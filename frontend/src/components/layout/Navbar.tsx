@@ -203,7 +203,7 @@ export function Navbar() {
             Resources
           </Link>
           <Link href="/futurescope" className={navLinkClass(pathname.startsWith('/futurescope'))}>
-            Futurescope
+            AI Updates
           </Link>
           {user?.role === 'ADMIN' && (
             <Link href="/admin" className={navLinkClass(pathname.startsWith('/admin'))}>
@@ -313,7 +313,7 @@ export function Navbar() {
               Resources
             </Link>
             <Link href="/futurescope" className={navLinkClass(pathname.startsWith('/futurescope'))}>
-              Futurescope
+              AI Updates
             </Link>
             {user?.role === 'ADMIN' && (
               <Link href="/admin" className={navLinkClass(pathname.startsWith('/admin'))}>

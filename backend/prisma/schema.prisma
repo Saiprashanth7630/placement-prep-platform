@@ -24,6 +24,11 @@ enum CompanyType {
   OTHER
 }
 
+enum NewsSourceKind {
+  RSS
+  HN
+}
+
 model User {
   id          Int        @id @default(autoincrement())
   googleId    String     @unique
@@ -101,18 +106,45 @@ model Download {
 }
 
 model Post {
-  id          Int      @id @default(autoincrement())
-  slug        String   @unique
-  type        PostType @default(BLOG)
-  title       String
-  excerpt     String?  @db.Text
-  content     String   @db.LongText   // markdown
-  coverUrl    String?
-  sourceUrl   String?                 // for AI_NEWS: link to original
-  published   Boolean  @default(false)
-  publishedAt DateTime?
-  createdAt   DateTime @default(now())
+  id           Int         @id @default(autoincrement())
+  slug         String      @unique
+  type         PostType    @default(BLOG)
+  title        String
+  excerpt      String?     @db.Text
+  content      String      @db.LongText   // markdown
+  coverUrl     String?
+  sourceUrl    String?     @unique        // for AI_NEWS: link to original
+  sourceName   String?
+  pinned       Boolean     @default(false)
+  newsSourceId Int?
+  newsSource   NewsSource? @relation(fields: [newsSourceId], references: [id], onDelete: SetNull)
+  published    Boolean     @default(false)
+  publishedAt  DateTime?
+  createdAt    DateTime    @default(now())
   @@index([type, published])
+  @@index([newsSourceId])
+}
+
+model NewsSource {
+  id            Int            @id @default(autoincrement())
+  name          String
+  feedUrl       String         @unique
+  kind          NewsSourceKind @default(RSS)
+  enabled       Boolean        @default(true)
+  lastFetchedAt DateTime?
+  lastStatus    String?
+  lastError     String?        @db.Text
+  posts         Post[]
+  createdAt     DateTime       @default(now())
+}
+
+model NewsConfig {
+  id                 Int    @id @default(1)
+  includeKeywords    String @db.Text
+  excludeKeywords    String @db.Text
+  maxAgeDays         Int    @default(14)
+  retentionDays      Int    @default(60)
+  maxPerSourcePerRun Int    @default(20)
 }
 
 model SiteSettings {

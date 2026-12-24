@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { NewsSourceKind, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -110,6 +110,58 @@ const defaultSiteSettings = {
   instagramUrl: 'https://www.instagram.com',
 };
 
+const defaultNewsConfig = {
+  includeKeywords:
+    'ai, artificial intelligence, llm, machine learning, gpt, claude, gemini, openai, anthropic, agent, agents, generative, neural, deep learning, robotics',
+  excludeKeywords: 'sponsored, giveaway, discount, coupon, deal, sale',
+  maxAgeDays: 14,
+  retentionDays: 60,
+  maxPerSourcePerRun: 20,
+};
+
+// Verified live RSS/Atom and HN API feeds (VentureBeat AI returned HTTP 429 HTML and was omitted)
+const starterNewsSources: Array<{
+  name: string;
+  feedUrl: string;
+  kind: NewsSourceKind;
+}> = [
+  {
+    name: 'MIT Technology Review AI',
+    feedUrl: 'https://www.technologyreview.com/topic/artificial-intelligence/feed',
+    kind: NewsSourceKind.RSS,
+  },
+  {
+    name: 'The Verge AI',
+    feedUrl: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml',
+    kind: NewsSourceKind.RSS,
+  },
+  {
+    name: 'TechCrunch AI',
+    feedUrl: 'https://techcrunch.com/category/artificial-intelligence/feed/',
+    kind: NewsSourceKind.RSS,
+  },
+  {
+    name: 'Hugging Face Blog',
+    feedUrl: 'https://huggingface.co/blog/feed.xml',
+    kind: NewsSourceKind.RSS,
+  },
+  {
+    name: 'Google AI Blog',
+    feedUrl: 'https://blog.google/technology/ai/rss/',
+    kind: NewsSourceKind.RSS,
+  },
+  {
+    name: 'arXiv cs.AI',
+    feedUrl: 'https://rss.arxiv.org/rss/cs.AI',
+    kind: NewsSourceKind.RSS,
+  },
+  {
+    name: 'Hacker News AI',
+    feedUrl: 'https://hn.algolia.com/api/v1/search_by_date?tags=story',
+    kind: NewsSourceKind.HN,
+  },
+];
+
 async function main(): Promise<void> {
   for (const round of rounds) {
     await prisma.round.upsert({
@@ -134,7 +186,31 @@ async function main(): Promise<void> {
     },
   });
 
-  console.log('Seeded 4 placement rounds and default SiteSettings (id=1)');
+  await prisma.newsConfig.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      ...defaultNewsConfig,
+    },
+  });
+
+  for (const source of starterNewsSources) {
+    await prisma.newsSource.upsert({
+      where: { feedUrl: source.feedUrl },
+      update: {},
+      create: {
+        name: source.name,
+        feedUrl: source.feedUrl,
+        kind: source.kind,
+        enabled: true,
+      },
+    });
+  }
+
+  console.log(
+    'Seeded 4 placement rounds, default SiteSettings (id=1), NewsConfig (id=1), and 7 starter NewsSources'
+  );
 }
 
 main()

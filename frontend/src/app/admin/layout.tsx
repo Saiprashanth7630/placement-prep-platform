@@ -128,6 +128,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               Resources
             </Link>
             <Link
+              href="/admin/news"
+              className={`rounded-lg px-3 py-1.5 font-medium transition ${
+                pathname.startsWith('/admin/news')
+                  ? 'border-b-2 border-theme-accent-strong bg-theme-accent-soft text-theme-accent-strong'
+                  : 'text-text-muted hover:bg-theme-accent-soft hover:text-theme-accent-strong'
+              }`}
+            >
+              News
+            </Link>
+            <Link
               href="/admin/settings"
               className={`rounded-lg px-3 py-1.5 font-medium transition ${
                 pathname.startsWith('/admin/settings')

@@ -30,7 +30,7 @@ export function Footer() {
             Resources
           </Link>
           <Link href="/futurescope" className="hover:text-theme-accent-strong">
-            Futurescope
+            AI Updates
           </Link>
           {settings.youtubeUrl && (
             <a
