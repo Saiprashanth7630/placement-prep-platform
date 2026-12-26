@@ -4,6 +4,9 @@
   "private": true,
   "description": "Backend API for the Placement Prep Platform",
   "main": "dist/server.js",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
@@ -19,6 +22,7 @@
   },
   "dependencies": {
     "@prisma/client": "^6.16.0",
+    "@vercel/blob": "^3.0.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

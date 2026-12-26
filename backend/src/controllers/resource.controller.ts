@@ -1,18 +1,20 @@
+import { pipeline } from 'stream';
 import type { NextFunction, Request, Response } from 'express';
-import { AppError } from '../middleware/errorHandler';
 import {
   createResource,
   deleteResource,
+  discardUnusedUpload,
   getAllResourcesAdmin,
   getPublishedResources,
   prepareResourceDownload,
-  removeUploadedFileQuietly,
   updateResource,
 } from '../services/resource.service';
+import { createResourceUploadTicket } from '../services/storage.service';
 import {
   createResourceSchema,
   listResourcesQuerySchema,
   resourceIdParamSchema,
+  resourceUploadTokenSchema,
   updateResourceSchema,
 } from '../validators/resource.validator';
 
@@ -37,11 +39,14 @@ export async function downloadResource(
 ): Promise<void> {
   try {
     const { id } = resourceIdParamSchema.parse(req.params);
-    const { filePath, downloadFilename } = await prepareResourceDownload(id, req.user?.id);
+    const { file, downloadFilename } = await prepareResourceDownload(id, req.user?.id);
 
-    res.download(filePath, downloadFilename, (err) => {
-      if (err && !res.headersSent) {
-        next(new AppError('Failed to stream resource file', 500));
+    res.attachment(downloadFilename);
+    res.type(file.contentType);
+    res.setHeader('Cache-Control', 'private, no-store');
+    pipeline(file.stream, res, (err) => {
+      if (err) {
+        console.error(`Download of resource ${id} did not finish:`, err);
       }
     });
   } catch (error) {
@@ -62,25 +67,31 @@ export async function listResourcesAdmin(
   }
 }
 
+export async function createResourceUploadTokenAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const { filename } = resourceUploadTokenSchema.parse(req.body);
+    const ticket = await createResourceUploadTicket(filename);
+    res.status(201).json(ticket);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function createResourceAdmin(
   req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> {
-  const uploadedFile = req.file;
-
   try {
-    if (!uploadedFile) {
-      throw new AppError('Resource file (PDF, ZIP, or DOCX) is required', 400);
-    }
-
     const input = createResourceSchema.parse(req.body);
-    const resource = await createResource(input, uploadedFile.filename);
+    const resource = await createResource(input);
     res.status(201).json({ resource });
   } catch (error) {
-    if (uploadedFile) {
-      await removeUploadedFileQuietly(uploadedFile.path);
-    }
+    await discardUnusedUpload(req.body?.pathname);
     next(error);
   }
 }
@@ -90,22 +101,13 @@ export async function updateResourceAdmin(
   res: Response,
   next: NextFunction
 ): Promise<void> {
-  const uploadedFile = req.file;
-
   try {
     const { id } = resourceIdParamSchema.parse(req.params);
     const input = updateResourceSchema.parse(req.body);
-
-    if (Object.keys(input).length === 0 && !uploadedFile) {
-      throw new AppError('Provide at least one field or file to update', 400);
-    }
-
-    const resource = await updateResource(id, input, uploadedFile?.filename);
+    const resource = await updateResource(id, input);
     res.status(200).json({ resource });
   } catch (error) {
-    if (uploadedFile) {
-      await removeUploadedFileQuietly(uploadedFile.path);
-    }
+    await discardUnusedUpload(req.body?.pathname);
     next(error);
   }
 }

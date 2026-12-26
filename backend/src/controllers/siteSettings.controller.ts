@@ -1,12 +1,13 @@
+import { pipeline } from 'stream';
 import type { NextFunction, Request, Response } from 'express';
 import { AppError } from '../middleware/errorHandler';
 import {
   buildUploadedPhotoUrl,
-  getSitePhotoFilePath,
   getSiteSettings,
+  openSitePhoto,
   updateSiteSettings,
 } from '../services/siteSettings.service';
-import { removeUploadedFileQuietly } from '../services/storage.service';
+import { saveSitePhoto } from '../services/storage.service';
 import {
   photoFilenameParamSchema,
   updateSiteSettingsSchema,
@@ -44,37 +45,34 @@ export async function uploadSitePhotoAdmin(
   res: Response,
   next: NextFunction
 ): Promise<void> {
-  const uploadedFile = req.file;
-
   try {
-    if (!uploadedFile) {
+    if (!req.file) {
       throw new AppError('Photo file (JPG, PNG, or WebP) is required', 400);
     }
 
-    const photoUrl = buildUploadedPhotoUrl(uploadedFile.filename);
+    const filename = await saveSitePhoto(req.file.originalname, req.file.buffer);
+    const photoUrl = buildUploadedPhotoUrl(filename);
     res.status(201).json({ photoUrl });
   } catch (error) {
-    if (uploadedFile) {
-      await removeUploadedFileQuietly(uploadedFile.path);
-    }
     next(error);
   }
 }
 
-export function serveSitePhoto(
+export async function serveSitePhoto(
   req: Request,
   res: Response,
   next: NextFunction
-): void {
+): Promise<void> {
   try {
     const { filename } = photoFilenameParamSchema.parse(req.params);
-    const filePath = getSitePhotoFilePath(filename);
+    const photo = await openSitePhoto(filename);
 
     res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
     res.setHeader('Cache-Control', 'public, max-age=86400');
-    res.sendFile(filePath, (err) => {
-      if (err && !res.headersSent) {
-        next(new AppError('Photo not found', 404));
+    res.type(photo.contentType);
+    pipeline(photo.stream, res, (err) => {
+      if (err) {
+        console.error(`Photo ${filename} was not fully sent:`, err);
       }
     });
   } catch (error) {

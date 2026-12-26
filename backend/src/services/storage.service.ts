@@ -1,14 +1,49 @@
 import crypto from 'crypto';
-import fs from 'fs';
 import path from 'path';
+import { Readable } from 'stream';
+import type { ReadableStream as NodeWebReadableStream } from 'stream/web';
+import { BlobNotFoundError, del, get, head, put } from '@vercel/blob';
+import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client';
+import { env } from '../config/env';
 import { AppError } from '../middleware/errorHandler';
 
-export const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+export const MAX_RESOURCE_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 
-export function ensureUploadsDir(): void {
-  if (!fs.existsSync(UPLOADS_DIR)) {
-    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+const UPLOAD_TOKEN_TTL_MS = 10 * 60 * 1000;
+
+export const RESOURCE_PATH_REGEX = /^resources\/[a-z0-9-_]+\.(pdf|zip|docx)$/;
+const SITE_PHOTO_PREFIX = 'site-photos/';
+
+const CONTENT_TYPES: Record<string, string> = {
+  '.pdf': 'application/pdf',
+  '.zip': 'application/zip',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
+
+export interface StoredFile {
+  stream: Readable;
+  contentType: string;
+}
+
+export interface ResourceUploadTicket {
+  pathname: string;
+  token: string;
+  contentType: string;
+}
+
+function requireBlobToken(): string {
+  if (!env.BLOB_READ_WRITE_TOKEN) {
+    throw new AppError('File storage is not configured', 503);
   }
+  return env.BLOB_READ_WRITE_TOKEN;
+}
+
+function getContentType(filename: string): string {
+  return CONTENT_TYPES[path.extname(filename).toLowerCase()] ?? 'application/octet-stream';
 }
 
 export function sanitizeBaseFilename(originalName: string): string {
@@ -29,33 +64,71 @@ export function buildStoredFilename(originalName: string): string {
   return `${safeBase}-${uniqueSuffix}${ext}`;
 }
 
-export function toStoredRelativePath(filename: string): string {
-  return `uploads/${path.basename(filename)}`;
+/**
+ * Lets the browser upload one file straight to Blob storage. Files must not pass
+ * through this server: Vercel rejects request bodies above 4.5 MB.
+ */
+export async function createResourceUploadTicket(
+  originalName: string
+): Promise<ResourceUploadTicket> {
+  const blobToken = requireBlobToken();
+  const pathname = `resources/${buildStoredFilename(originalName)}`;
+  const contentType = getContentType(pathname);
+
+  const token = await generateClientTokenFromReadWriteToken({
+    token: blobToken,
+    pathname,
+    allowedContentTypes: [contentType],
+    maximumSizeInBytes: MAX_RESOURCE_UPLOAD_BYTES,
+    validUntil: Date.now() + UPLOAD_TOKEN_TTL_MS,
+  });
+
+  return { pathname, token, contentType };
 }
 
-export function resolveSafeUploadPath(storedPathOrFilename: string): string {
-  const fileName = path.basename(storedPathOrFilename);
-  const resolved = path.resolve(UPLOADS_DIR, fileName);
+export async function storedFileExists(pathname: string): Promise<boolean> {
+  try {
+    await head(pathname, { token: requireBlobToken() });
+    return true;
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) {
+      return false;
+    }
+    throw error;
+  }
+}
 
-  if (!resolved.startsWith(`${UPLOADS_DIR}${path.sep}`)) {
-    throw new AppError('Invalid file path', 400);
+export async function openStoredFile(pathname: string): Promise<StoredFile | null> {
+  const result = await get(pathname, { access: 'private', token: requireBlobToken() });
+  if (!result || result.statusCode !== 200) {
+    return null;
   }
 
-  return resolved;
+  return {
+    stream: Readable.fromWeb(result.stream as unknown as NodeWebReadableStream<Uint8Array>),
+    contentType: getContentType(pathname),
+  };
 }
 
-export function uploadExists(storedPathOrFilename: string): boolean {
-  const resolved = resolveSafeUploadPath(storedPathOrFilename);
-  return fs.existsSync(resolved);
+export async function saveSitePhoto(originalName: string, data: Buffer): Promise<string> {
+  const filename = buildStoredFilename(originalName);
+  await put(`${SITE_PHOTO_PREFIX}${filename}`, data, {
+    access: 'private',
+    contentType: getContentType(filename),
+    token: requireBlobToken(),
+  });
+  return filename;
 }
 
-export async function removeUploadedFileQuietly(filePathOrUrl: string): Promise<void> {
+export function getSitePhotoPath(filename: string): string {
+  return `${SITE_PHOTO_PREFIX}${path.basename(filename)}`;
+}
+
+/** Best-effort cleanup: a leftover file must not fail the request that triggered it. */
+export async function deleteStoredFileQuietly(pathname: string): Promise<void> {
   try {
-    const resolved = filePathOrUrl.startsWith(UPLOADS_DIR)
-      ? filePathOrUrl
-      : resolveSafeUploadPath(filePathOrUrl);
-    await fs.promises.unlink(resolved);
-  } catch {
-    // Ignore missing file on cleanup
+    await del(pathname, { token: requireBlobToken() });
+  } catch (error) {
+    console.error(`Could not delete stored file ${pathname}:`, error);
   }
 }

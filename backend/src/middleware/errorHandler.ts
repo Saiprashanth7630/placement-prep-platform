@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { MulterError } from 'multer';
 import { ZodError } from 'zod';
-import { env } from '../config/env';
 
 export class AppError extends Error {
   public readonly statusCode: number;
@@ -19,7 +18,7 @@ export function notFoundHandler(_req: Request, res: Response): void {
 
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction
 ): void {
@@ -43,11 +42,7 @@ export function errorHandler(
     return;
   }
 
-  if (env.NODE_ENV === 'development') {
-    console.error('Unhandled error:', err);
-  } else {
-    console.error('Unhandled error occurred');
-  }
+  console.error(`Unhandled error on ${req.method} ${req.path}:`, err);
 
   res.status(500).json({ error: 'Internal server error' });
 }
