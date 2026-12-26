@@ -11,7 +11,7 @@ import apiRoutes from './routes';
 import { isIngestionInProgress, runNewsIngestion } from './services/newsIngest';
 
 const app = express();
-
+app.set('trust proxy', 1); 
 const allowedOrigins = env.FRONTEND_URL.split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
