@@ -3,9 +3,10 @@ import { prisma } from '../config/prisma';
 import { AppError } from '../middleware/errorHandler';
 import type { UpdateSiteSettingsInput } from '../validators/siteSettings.validator';
 import {
-  removeUploadedFileQuietly,
-  resolveSafeUploadPath,
-  uploadExists,
+  deleteStoredFileQuietly,
+  getSitePhotoPath,
+  openStoredFile,
+  type StoredFile,
 } from './storage.service';
 
 export const SITE_PHOTO_API_PREFIX = '/api/site-settings/photo/';
@@ -102,16 +103,17 @@ export async function updateSiteSettings(
     previous.photoUrl !== updated.photoUrl
   ) {
     const oldFilename = previous.photoUrl.slice(SITE_PHOTO_API_PREFIX.length);
-    await removeUploadedFileQuietly(oldFilename);
+    await deleteStoredFileQuietly(getSitePhotoPath(oldFilename));
   }
 
   return updated;
 }
 
-export function getSitePhotoFilePath(filename: string): string {
-  if (!uploadExists(filename)) {
+export async function openSitePhoto(filename: string): Promise<StoredFile> {
+  const photo = await openStoredFile(getSitePhotoPath(filename));
+  if (!photo) {
     throw new AppError('Photo not found', 404);
   }
 
-  return resolveSafeUploadPath(filename);
+  return photo;
 }

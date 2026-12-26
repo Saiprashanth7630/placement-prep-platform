@@ -39,6 +39,12 @@ const envSchema = z.object({
     .optional()
     .default('')
     .transform((val) => val.trim()),
+  // Optional so the API can start without it; uploads and downloads then return 503
+  BLOB_READ_WRITE_TOKEN: z
+    .string()
+    .optional()
+    .default('')
+    .transform((val) => val.trim()),
 });
 
 const parsed = envSchema.safeParse(process.env);

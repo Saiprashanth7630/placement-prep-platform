@@ -1,18 +1,19 @@
-import fs from 'fs';
 import path from 'path';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../middleware/errorHandler';
 import {
-  removeUploadedFileQuietly,
-  resolveSafeUploadPath,
+  deleteStoredFileQuietly,
+  openStoredFile,
   sanitizeBaseFilename,
-  toStoredRelativePath,
+  storedFileExists,
+  type StoredFile,
 } from './storage.service';
-import type {
-  CreateResourceInput,
-  ListResourcesQuery,
-  UpdateResourceInput,
+import {
+  uploadedPathnameSchema,
+  type CreateResourceInput,
+  type ListResourcesQuery,
+  type UpdateResourceInput,
 } from '../validators/resource.validator';
 
 export interface ResourceRoundRef {
@@ -40,7 +41,7 @@ export interface AdminResourceRecord extends PublicResourceItem {
 }
 
 export interface DownloadableResourceFile {
-  filePath: string;
+  file: StoredFile;
   downloadFilename: string;
 }
 
@@ -48,8 +49,6 @@ function getFileExtensionLabel(fileUrl: string): string {
   const ext = path.extname(fileUrl).replace('.', '').toUpperCase();
   return ext || 'FILE';
 }
-
-export { removeUploadedFileQuietly };
 
 function isPrismaKnownError(error: unknown, code: string): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
@@ -125,25 +124,30 @@ export async function prepareResourceDownload(
     throw new AppError('Please sign in to download this resource', 401);
   }
 
-  const filePath = resolveSafeUploadPath(resource.fileUrl);
-  if (!fs.existsSync(filePath)) {
+  const file = await openStoredFile(resource.fileUrl);
+  if (!file) {
     throw new AppError('Resource file is missing on server', 404);
   }
 
   if (userId) {
-    await prisma.download.create({
-      data: {
-        userId,
-        resourceId: resource.id,
-      },
-    });
+    try {
+      await prisma.download.create({
+        data: {
+          userId,
+          resourceId: resource.id,
+        },
+      });
+    } catch (error) {
+      file.stream.destroy();
+      throw error;
+    }
   }
 
   const ext = path.extname(resource.fileUrl).toLowerCase();
   const downloadFilename = `${sanitizeBaseFilename(resource.title)}${ext}`;
 
   return {
-    filePath,
+    file,
     downloadFilename,
   };
 }
@@ -190,18 +194,47 @@ async function assertRoundExistsIfProvided(roundId: number | null | undefined): 
   }
 }
 
-export async function createResource(
-  input: CreateResourceInput,
-  uploadedFilename: string
-): Promise<AdminResourceRecord> {
+async function assertUploadedFileUsable(pathname: string, resourceId?: number): Promise<void> {
+  const usedBy = await prisma.resource.findFirst({
+    where: { fileUrl: pathname, ...(resourceId ? { id: { not: resourceId } } : {}) },
+    select: { id: true },
+  });
+  if (usedBy) {
+    throw new AppError('This file already belongs to another resource', 409);
+  }
+
+  if (!(await storedFileExists(pathname))) {
+    throw new AppError('Uploaded file was not found. Please upload it again', 400);
+  }
+}
+
+/** Removes a file uploaded for a request that then failed, unless a resource uses it. */
+export async function discardUnusedUpload(rawPathname: unknown): Promise<void> {
+  const parsed = uploadedPathnameSchema.safeParse(rawPathname);
+  if (!parsed.success) {
+    return;
+  }
+
+  try {
+    const usedBy = await prisma.resource.count({ where: { fileUrl: parsed.data } });
+    if (usedBy === 0) {
+      await deleteStoredFileQuietly(parsed.data);
+    }
+  } catch (error) {
+    console.error(`Could not check unused upload ${parsed.data}:`, error);
+  }
+}
+
+export async function createResource(input: CreateResourceInput): Promise<AdminResourceRecord> {
   await assertRoundExistsIfProvided(input.roundId);
+  await assertUploadedFileUsable(input.pathname);
 
   const created = await prisma.resource.create({
     data: {
       title: input.title,
       description: input.description,
       category: input.category,
-      fileUrl: toStoredRelativePath(uploadedFilename),
+      fileUrl: input.pathname,
       roundId: input.roundId ?? null,
       requiresLogin: input.requiresLogin,
       published: input.published,
@@ -229,8 +262,7 @@ export async function createResource(
 
 export async function updateResource(
   id: number,
-  input: UpdateResourceInput,
-  newUploadedFilename?: string
+  input: UpdateResourceInput
 ): Promise<AdminResourceRecord> {
   const existing = await prisma.resource.findUnique({
     where: { id },
@@ -245,9 +277,9 @@ export async function updateResource(
     await assertRoundExistsIfProvided(input.roundId);
   }
 
-  const nextFileUrl = newUploadedFilename
-    ? toStoredRelativePath(newUploadedFilename)
-    : undefined;
+  if (input.pathname !== undefined) {
+    await assertUploadedFileUsable(input.pathname, id);
+  }
 
   const updated = await prisma.resource.update({
     where: { id },
@@ -258,7 +290,7 @@ export async function updateResource(
       ...(input.roundId !== undefined ? { roundId: input.roundId } : {}),
       ...(input.requiresLogin !== undefined ? { requiresLogin: input.requiresLogin } : {}),
       ...(input.published !== undefined ? { published: input.published } : {}),
-      ...(nextFileUrl ? { fileUrl: nextFileUrl } : {}),
+      ...(input.pathname !== undefined ? { fileUrl: input.pathname } : {}),
     },
     select: {
       id: true,
@@ -277,8 +309,8 @@ export async function updateResource(
     },
   });
 
-  if (newUploadedFilename && existing.fileUrl !== updated.fileUrl) {
-    await removeUploadedFileQuietly(existing.fileUrl);
+  if (existing.fileUrl !== updated.fileUrl) {
+    await deleteStoredFileQuietly(existing.fileUrl);
   }
 
   const { _count, ...resource } = updated;
@@ -295,7 +327,7 @@ export async function deleteResource(id: number): Promise<void> {
       where: { id },
       select: { fileUrl: true },
     });
-    await removeUploadedFileQuietly(deleted.fileUrl);
+    await deleteStoredFileQuietly(deleted.fileUrl);
   } catch (error) {
     if (isPrismaKnownError(error, 'P2025')) {
       throw new AppError('Resource not found', 404);

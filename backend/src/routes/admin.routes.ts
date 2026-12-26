@@ -29,6 +29,7 @@ import {
 } from '../controllers/news.controller';
 import {
   createResourceAdmin,
+  createResourceUploadTokenAdmin,
   deleteResourceAdmin,
   listResourcesAdmin,
   updateResourceAdmin,
@@ -45,7 +46,7 @@ import {
 } from '../controllers/siteSettings.controller';
 import { requireAdmin, requireAuth } from '../middleware/auth';
 import { adminLimiter } from '../middleware/rateLimit';
-import { uploadResourceFile, uploadSitePhoto } from '../middleware/upload';
+import { uploadSitePhoto } from '../middleware/upload';
 
 const router = Router();
 
@@ -76,8 +77,9 @@ router.put('/companies/:id/experiences/:experienceId', updateCompanyExperienceAd
 router.delete('/companies/:id/experiences/:experienceId', deleteCompanyExperienceAdmin);
 
 router.get('/resources', listResourcesAdmin);
-router.post('/resources', uploadResourceFile.single('file'), createResourceAdmin);
-router.put('/resources/:id', uploadResourceFile.single('file'), updateResourceAdmin);
+router.post('/resources/upload-token', createResourceUploadTokenAdmin);
+router.post('/resources', createResourceAdmin);
+router.put('/resources/:id', updateResourceAdmin);
 router.delete('/resources/:id', deleteResourceAdmin);
 
 router.put('/site-settings', saveSiteSettingsAdmin);

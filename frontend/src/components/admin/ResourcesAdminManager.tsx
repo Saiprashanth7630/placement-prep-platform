@@ -1,5 +1,6 @@
 'use client';
 
+import { put } from '@vercel/blob/client';
 import {
   ExternalLink,
   FolderOpen,
@@ -11,7 +12,11 @@ import {
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiFetch } from '@/lib/api';
-import type { AdminResourceRecord, RoundSummary } from '@/types/content';
+import type {
+  AdminResourceRecord,
+  ResourceUploadTicket,
+  RoundSummary,
+} from '@/types/content';
 
 interface ResourceFormState {
   title: string;
@@ -39,6 +44,39 @@ const inputClass =
 
 const labelClass = 'block text-xs font-semibold text-text-muted';
 
+/** Sends the file straight from the browser to Blob storage and returns its stored path. */
+async function uploadResourceFile(
+  file: File,
+  onProgress: (percentage: number) => void
+): Promise<string> {
+  const ticket = await apiFetch<ResourceUploadTicket>('/admin/resources/upload-token', {
+    method: 'POST',
+    body: JSON.stringify({ filename: file.name, size: file.size }),
+  });
+
+  // The SDK throttles progress events, so one can still arrive after put() resolves
+  let uploading = true;
+  try {
+    await put(ticket.pathname, file, {
+      access: 'private',
+      token: ticket.token,
+      contentType: ticket.contentType,
+      onUploadProgress: ({ percentage }) => {
+        if (uploading) {
+          onProgress(Math.round(percentage));
+        }
+      },
+    });
+  } catch (error) {
+    console.error('Resource file upload failed:', error);
+    throw new Error('The file could not be uploaded to storage. Please try again.');
+  } finally {
+    uploading = false;
+  }
+
+  return ticket.pathname;
+}
+
 export function ResourcesAdminManager() {
   const [resources, setResources] = useState<AdminResourceRecord[]>([]);
   const [rounds, setRounds] = useState<RoundSummary[]>([]);
@@ -47,6 +85,7 @@ export function ResourcesAdminManager() {
   const [form, setForm] = useState<ResourceFormState>(EMPTY_FORM);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
     null
   );
@@ -131,31 +170,36 @@ export function ResourcesAdminManager() {
 
     setSaving(true);
     try {
-      const formData = new FormData();
-      formData.append('title', form.title.trim());
-      formData.append('category', form.category.trim());
-      formData.append('description', form.description.trim());
-      formData.append('roundId', form.roundId);
-      formData.append('requiresLogin', String(form.requiresLogin));
-      formData.append('published', String(form.published));
-
+      let pathname: string | undefined;
       if (selectedFile) {
-        formData.append('file', selectedFile);
+        setUploadProgress(0);
+        pathname = await uploadResourceFile(selectedFile, setUploadProgress);
+        setUploadProgress(null);
       }
+
+      const payload = {
+        title: form.title.trim(),
+        category: form.category.trim(),
+        description: form.description.trim(),
+        roundId: form.roundId ? Number(form.roundId) : null,
+        requiresLogin: form.requiresLogin,
+        published: form.published,
+        ...(pathname ? { pathname } : {}),
+      };
 
       if (editingId !== null) {
         const data = await apiFetch<{ resource: AdminResourceRecord }>(
           `/admin/resources/${editingId}`,
           {
             method: 'PUT',
-            body: formData,
+            body: JSON.stringify(payload),
           }
         );
         setFeedback({ type: 'success', text: `Updated "${data.resource.title}".` });
       } else {
         const data = await apiFetch<{ resource: AdminResourceRecord }>('/admin/resources', {
           method: 'POST',
-          body: formData,
+          body: JSON.stringify(payload),
         });
         setFeedback({ type: 'success', text: `Uploaded "${data.resource.title}".` });
       }
@@ -165,10 +209,11 @@ export function ResourcesAdminManager() {
     } catch (error) {
       setFeedback({
         type: 'error',
-        text: error instanceof ApiError ? error.message : 'Could not save resource.',
+        text: error instanceof Error ? error.message : 'Could not save resource.',
       });
     } finally {
       setSaving(false);
+      setUploadProgress(null);
     }
   };
 
@@ -402,11 +447,13 @@ export function ResourcesAdminManager() {
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>
-                  {saving
-                    ? 'Saving...'
-                    : editingId !== null
-                      ? 'Save Resource Changes'
-                      : 'Upload Resource'}
+                  {uploadProgress !== null
+                    ? `Uploading file... ${uploadProgress}%`
+                    : saving
+                      ? 'Saving...'
+                      : editingId !== null
+                        ? 'Save Resource Changes'
+                        : 'Upload Resource'}
                 </span>
               </button>
             </div>

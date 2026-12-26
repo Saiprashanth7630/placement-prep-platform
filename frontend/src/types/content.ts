@@ -103,6 +103,12 @@ export interface AdminResourceRecord extends ResourceItem {
   downloadCount: number;
 }
 
+export interface ResourceUploadTicket {
+  pathname: string;
+  token: string;
+  contentType: string;
+}
+
 export interface AdminRoundRecord extends RoundSummary {
   content: string;
   published: boolean;
